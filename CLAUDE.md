@@ -34,12 +34,14 @@ This file is an index. **Do not read all docs up front.** Open only the files wh
 | [docs/apps/notification-worker.md](docs/apps/notification-worker.md) | fan-out, game filters, template variables, delivery logs |
 | [docs/apps/discord-bot.md](docs/apps/discord-bot.md) | slash commands, decorators, delivery, guild/channel sync |
 
-### Research
+### Research and security
 
 | Location | Content |
 |---|---|
 | [docs/research/youtube/](docs/research/youtube/) | YouTube API integration research reports |
+| `docs/security/` | security findings register (`findings.md`), per-finding threat reports, audit summaries — read when a task touches auth, secrets, webhooks or other security-sensitive code |
 | `.claude/agents/youtube-api-researcher.md` | subagent for new YouTube API research (rules in `.claude/agent-rules/youtube-api-researcher/`) |
+| `.claude/agents/security-auditor.md` | subagent for security audits, threat reports and reference fixes (rules in `.claude/agent-rules/security-auditor/`) |
 
 ## Essentials (always true)
 
