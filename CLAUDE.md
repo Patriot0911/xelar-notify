@@ -1,0 +1,53 @@
+# Xelar Notify — backend
+
+NestJS monorepo that turns streamer events (Twitch EventSub today; YouTube and Telegram planned) into Discord bot messages and webhooks. Four services — `api`, `webhook-receiver`, `notification-worker`, `discord-bot` — connected by RabbitMQ and TCP RPC, with PostgreSQL (TypeORM) and Redis.
+
+## How to use this file
+
+This file is an index. **Do not read all docs up front.** Open only the files whose "Read when" matches the task, then the code they point to.
+
+## Bookmarks
+
+### Project-wide
+
+| Doc | Read when the task... |
+|---|---|
+| [docs/overview.md](docs/overview.md) | needs domain context or a glossary term (subscription, notification, cost type, credits, internal app) |
+| [docs/architecture.md](docs/architecture.md) | crosses service boundaries, adds a service, or changes inter-service flow |
+| [docs/messaging.md](docs/messaging.md) | adds/changes a RabbitMQ queue or pattern, a TCP RPC call, or a Redis key |
+| [docs/data-model.md](docs/data-model.md) | touches entities, enums, migrations, or queries |
+| [docs/infrastructure.md](docs/infrastructure.md) | runs the project, adds env vars, changes Docker/CI, or writes migrations |
+| [docs/libs.md](docs/libs.md) | uses or changes `libs/*` |
+| [docs/known-issues.md](docs/known-issues.md) | debugs odd behaviour, or edits code listed there |
+
+### Services
+
+| Doc | Scope |
+|---|---|
+| [docs/apps/api.md](docs/apps/api.md) | api bootstrap, module map, module anatomy, shared HTTP helpers — start here for any api task |
+| [docs/apps/api/auth-and-access.md](docs/apps/api/auth-and-access.md) | login, JWT/sessions, account linking, RBAC, admin users |
+| [docs/apps/api/discord.md](docs/apps/api/discord.md) | Discord OAuth tokens, guilds, guild access rules, guild balance |
+| [docs/apps/api/twitch.md](docs/apps/api/twitch.md) | Twitch Helix, app pool, EventSub lifecycle, crons, admin subscriptions |
+| [docs/apps/api/notifications.md](docs/apps/api/notifications.md) | notification CRUD, pricing/charging, payload validation, logs, bot RPC handlers |
+| [docs/apps/api/reporting.md](docs/apps/api/reporting.md) | statistics, public showcase, admin streamers |
+| [docs/apps/webhook-receiver.md](docs/apps/webhook-receiver.md) | inbound EventSub: verification, dedup, forwarding |
+| [docs/apps/notification-worker.md](docs/apps/notification-worker.md) | fan-out, game filters, template variables, delivery logs |
+| [docs/apps/discord-bot.md](docs/apps/discord-bot.md) | slash commands, decorators, delivery, guild/channel sync |
+
+### Research
+
+| Location | Content |
+|---|---|
+| [docs/research/youtube/](docs/research/youtube/) | YouTube API integration research reports |
+| `.claude/agents/youtube-api-researcher.md` | subagent for new YouTube API research (rules in `.claude/agent-rules/youtube-api-researcher/`) |
+
+## Essentials (always true)
+
+- Commands: `npm run start:dev`, `npm run lint`, `npm run format`, `npm run migration:generate <Name>`, `npm run migration:run`.
+- Schema changes always go through a migration (`synchronize: false`).
+- Import shared code via `@libs/*` aliases.
+- Keep docs in sync: when you add or change a module, queue, RPC pattern, Redis key, entity or env var, update the matching doc above.
+
+## Project rules
+
+<!-- Global project rules will be added here (or linked from here). -->
