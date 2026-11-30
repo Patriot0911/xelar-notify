@@ -50,4 +50,4 @@ export const notificationSplitStatistics = () =>
   `statistics:notification-split`;
 
 export const publicStreamersShowcase = () =>
-  `public:streamers-showcase`;
+  `public:streamers-showcase:v2`; // v2: per-streamer counters removed from the payload

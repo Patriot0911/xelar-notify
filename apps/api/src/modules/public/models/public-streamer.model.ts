@@ -1,3 +1,7 @@
+/**
+ * One streamer on the public showcase. Deliberately no per-streamer numbers:
+ * activity is used for ordering on the server only.
+ */
 export interface IPublicStreamerModel {
   twitchLogin: string;
   displayName: string;
@@ -7,9 +11,4 @@ export interface IPublicStreamerModel {
   rank: number;
   /** The most active streamer of the activity window. Only set when they actually had deliveries. */
   isTopActive: boolean;
-  /** Successful deliveries within the activity window. */
-  notificationsDelivered: number;
-  /** Distinct Discord servers that received this streamer's notifications within the window. */
-  communitiesReached: number;
-  lastNotifiedAt: string | null;
 }
