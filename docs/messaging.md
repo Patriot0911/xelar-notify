@@ -73,9 +73,11 @@ Defined in `libs/redis/src/redis.constants.ts`. Always add new keys there as bui
 | `discord:bot:guild_ids` | bot | none | guilds the bot is in |
 | `discord:guild:{guildId}:channels` | bot | 24 h | text channel snapshot |
 | `discord:guild:{guildId}:roles` | api | 10 min | roles from bot |
-| `discord:users:{userId}:guild_ids` | api | 30 min | user's guilds from Discord OAuth |
+| `discord:users:{userId}:guild_ids` | api | 30 min | user's guilds from Discord OAuth (filled via `getOrSet`, one Discord call per miss) |
+| `discord:users:{userId}:guilds_rate_limited` | api | Discord `retry_after` | cooldown after a 429 on `users/@me/guilds`: no replica calls Discord until it expires |
+| `discord:users:{userId}:token_refresh_lock` | api | 15 s | one Discord OAuth refresh per user at a time (refresh tokens are single-use) |
 | `discord:guild_access:{guildId}:{userId}[:admin]` | api | 2 h | resolved guild access |
 | `statistics:*` | api | 20 min | dashboard stats |
 | `public:streamers-showcase:v2` | api | 10 min | public showcase (bump version when payload shape changes) |
 
-`RedisService.getOrSet()` implements a lock + pub/sub stampede guard (`lock:{key}`, `notify:{key}`).
+`RedisService.getOrSet()` implements a lock + polling stampede guard (`lock:{key}`): only the lock holder runs the resolver; concurrent misses poll up to 10 s. If the holder fails with a non-4xx error it sets `failed:{key}` for 1 s and callers get a retryable 503 instead of repeating the call; past the deadline waiters get a retryable 503 (never an unlocked resolver call).
