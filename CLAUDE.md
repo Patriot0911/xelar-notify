@@ -20,6 +20,7 @@ This file is an index. **Do not read all docs up front.** Open only the files wh
 | [docs/libs.md](docs/libs.md) | uses or changes `libs/*` |
 | [docs/known-issues.md](docs/known-issues.md) | debugs odd behaviour, or edits code listed there |
 | [docs/verification/failures.md](docs/verification/failures.md) | works in an area that had verification failures, or records a new one |
+| [docs/verification/test-matrix.md](docs/verification/test-matrix.md) | needs to know what is tested (baseline unit / integration / e2e coverage) |
 
 ### Services
 
@@ -43,6 +44,7 @@ This file is an index. **Do not read all docs up front.** Open only the files wh
 | `docs/security/` | security findings register (`findings.md`), per-finding threat reports, audit summaries — read when a task touches auth, secrets, webhooks or other security-sensitive code |
 | `.claude/agents/youtube-api-researcher.md` | subagent for new YouTube API research (rules in `.claude/agent-rules/youtube-api-researcher/`) |
 | `.claude/agents/security-auditor.md` | subagent for security audits, threat reports and reference fixes (rules in `.claude/agent-rules/security-auditor/`) |
+| `.claude/agents/test-verifier.md` | the verifier of rule T1: writes and runs unit, integration and e2e tests, reports in `docs/verification/reports/` (rules in `.claude/agent-rules/test-verifier/`) |
 
 ## Essentials (always true)
 

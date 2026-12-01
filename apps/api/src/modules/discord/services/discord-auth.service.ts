@@ -1,4 +1,4 @@
-import { discordConfig } from '@libs/config';
+import { discordConfig } from '@libs/config/configs';
 import { Inject, Injectable, InternalServerErrorException } from '@nestjs/common';
 import type { ConfigType } from '@nestjs/config';
 import { IDiscordApiTokensModel, IDiscordTokensModel } from '../models';

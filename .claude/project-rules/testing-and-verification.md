@@ -9,7 +9,7 @@ Each task has two roles. They can be held by different agents, or by the same se
 | Role | Who | Does |
 |---|---|---|
 | **Developer** | the agent responsible for the change (the one that implements it) | implements; runs only non-test checks (`npm run lint`, type checks, build) |
-| **Verifier** | the agent responsible for verifying that area (a dedicated testing/QA agent, or the orchestrating session in its verification phase) | writes, updates and runs tests; decides pass/fail |
+| **Verifier** | the `test-verifier` agent (`.claude/agents/test-verifier.md`). If it is not available, the orchestrating session in its verification phase, following the same agent rules | writes, updates and runs tests; decides pass/fail |
 
 The verifier is "the responsible agent" for tests. A developer does not create or run tests during development.
 

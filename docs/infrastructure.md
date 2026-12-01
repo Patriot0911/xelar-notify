@@ -15,7 +15,7 @@ npm run start:dev:<app>       # api | webhook-receiver | notification-worker | d
 
 Swagger: `http://localhost:3000/api/docs` (non-production only).
 
-Quality: `npm run lint`, `npm run format` (Prettier: single quotes, trailing commas). Jest is configured (`*.spec.ts`), but the repo currently has **no unit tests**; `apps/discord-bot/test/app.e2e-spec.ts` is the Nest scaffold.
+Quality: `npm run lint`, `npm run format` (Prettier: single quotes, trailing commas). Jest is configured (`*.spec.ts`). Tests are owned by the `test-verifier` agent (global rule T1). Coverage status: [verification/test-matrix.md](verification/test-matrix.md). Test layout and scripts: `.claude/agent-rules/test-verifier/conventions.md`.
 
 ## Configuration
 
@@ -23,7 +23,7 @@ All env vars are validated at boot by the Zod schema `libs/config/src/schemas/co
 
 | Group | Vars |
 |---|---|
-| General | `NODE_ENV`, `API_PORT`, `API_TCP_PORT`, `API_HOST`, `BOT_TCP_PORT`, `BOT_HOST`, `WEBHOOK_RECEIVER_PORT` |
+| General | `NODE_ENV` (`development` \| `production` \| `test`; anything other than `production` turns on Swagger and SQL logging), `API_PORT`, `API_TCP_PORT`, `API_HOST`, `BOT_TCP_PORT`, `BOT_HOST`, `WEBHOOK_RECEIVER_PORT` |
 | Crypto | `ENCRYPTION_KEY`, `ENCRYPTION_SALT` |
 | Twitch | `TWITCH_WEBHOOK_URL` (public base; callbacks are `${TWITCH_WEBHOOK_URL}/{clientId}/{eventId}`), `TWITCH_AUTH_REDIRECT_URI` |
 | Auth | `JWT_SECRET_ACCESS`, `JWT_SECRET_REFRESH`, `JWT_TTL_ACCESS` (3600), `JWT_TTL_REFRESH` (86400) |

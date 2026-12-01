@@ -22,7 +22,7 @@ import { PasswordService } from './password.service';
 import { JwtService } from '@nestjs/jwt';
 import type { ConfigType } from '@nestjs/config';
 import { AuthMapper } from '../mappers';
-import { authConfig } from '@libs/config';
+import { authConfig } from '@libs/config/configs';
 import { DiscordApiService, DiscordAuthService, DiscordTokenService } from '../../discord/services';
 import { RolesMapper } from '../../roles/mappers';
 import { RolesService } from '../../roles/services';

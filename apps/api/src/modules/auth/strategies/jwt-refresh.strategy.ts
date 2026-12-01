@@ -1,4 +1,4 @@
-import { AppConfig } from '@libs/config';
+import type { AppConfig } from '@libs/config';
 import { Injectable, Scope, UnauthorizedException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { PassportStrategy } from '@nestjs/passport';

@@ -5,7 +5,7 @@ import { ValidationPipe } from '@nestjs/common';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { AllExceptionsFilter, ResponseInterceptor } from './shared';
 import { ConfigService } from '@nestjs/config';
-import { AppConfig } from '@libs/config';
+import type { AppConfig } from '@libs/config';
 import { MicroserviceOptions, TcpOptions, Transport } from '@nestjs/microservices';
 import { Queues } from '@libs/queue';
 import { RpcExceptionFilter, RpcResponseInterceptor } from '@libs/rpc';

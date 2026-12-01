@@ -3,7 +3,7 @@ import { Inject, Injectable, InternalServerErrorException, NotFoundException } f
 import type { ConfigType } from '@nestjs/config';
 import { firstValueFrom } from 'rxjs';
 import { AxiosError } from 'axios';
-import { twitchAuthConfig } from '@libs/config';
+import { twitchAuthConfig } from '@libs/config/configs';
 import { ITwitchUserTokensModel, ITwitchUserTokenResponseModel } from '../models';
 import { TwitchAppsRepository } from '../repositories';
 import { TwitchTokenRevokedException } from '../../auth/exceptions';

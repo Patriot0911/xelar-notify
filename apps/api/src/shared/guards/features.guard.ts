@@ -2,7 +2,7 @@ import { CanActivate, ExecutionContext, ForbiddenException, Inject, Injectable }
 import type { ConfigType } from '@nestjs/config';
 import { Reflector } from '@nestjs/core';
 import { FEATURE_KEY } from '../decorator/features.decorator';
-import { featureConfig } from '@libs/config';
+import { featureConfig } from '@libs/config/configs';
 
 @Injectable()
 export class FeatureGuard implements CanActivate {
