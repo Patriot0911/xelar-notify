@@ -7,3 +7,4 @@ export * from './session.dto';
 export * from './update-profile.dto';
 export * from './link-discord.dto';
 export * from './set-twitch-personal-auth.dto';
+export * from './oauth-start.dto';

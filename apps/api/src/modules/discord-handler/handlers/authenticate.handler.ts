@@ -27,7 +27,7 @@ export class AuthenticateHandler {
       return { isRegistered: true };
     }
 
-    const authUrl = this.discordAuthService.getDiscordAuthRedirectUri();
+    const authUrl = this.discordAuthService.getSignInPageUrl();
     return { isRegistered: false, authUrl };
   }
 }

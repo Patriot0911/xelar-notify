@@ -4,6 +4,20 @@ Failures found at the verification stage, newest first. Written by the verifier,
 
 <!-- Add entries below this line. -->
 
+## 2026-12-01 — refresh rotation spec: registration mock always returned an existing user
+
+- **Task:** single-use refresh tokens (SEC-005), verifying that a new session stores the hash of a random refresh `jti`.
+- **Developer / verifier:** main session / main session (verifier phase)
+- **Failed check:** `env -i PATH="$PATH" HOME="$HOME" npx jest apps/api/src/modules/auth/services/auth.service.refresh.spec.ts --ci`
+  ```
+  ● … session creation › stores sha256 of a random refresh jti, not a bcrypt of the JWT
+    BadRequestException: Email is already in use   (auth.service.ts registerByEmail)
+  ```
+- **What happened:** the test drove session creation through `registerByEmail`, but the shared `usersRepository.findOne` mock returned the default user, so registration stopped at the duplicate-email check.
+- **Root cause:** test defect. The builder's default user is right for the refresh cases and wrong for registration.
+- **Fix:** the case now builds with `user: null` (`auth.service.refresh.spec.ts`). Rerun: 11/11 suites, 84/84 tests.
+- **Lesson:** when a spec builder has a default fixture, check every path that reads it; registration-style flows need "not found" first.
+
 ## 2026-12-01 — auth.service.tokens.spec crashes without a full env (CI-blocking)
 
 - **Task:** SEC-002 (encrypt OAuth tokens on write); checking whether its unit test can run in GitHub Actions without infrastructure.

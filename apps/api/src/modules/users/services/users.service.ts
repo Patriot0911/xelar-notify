@@ -20,6 +20,7 @@ import {
 } from '@libs/database';
 import { In, MoreThan, Repository, SelectQueryBuilder } from 'typeorm';
 import { UsersMapper } from '../mappers/users.mapper';
+import { SessionRevocationService } from '../../auth/services/session-revocation.service';
 import { GetNotificationLogsDto } from '../../notification-logs/dto/get-notification-logs.dto';
 import { GetGuildNotificationsDto } from '../../notifications/dto/get-guild-notifications.dto';
 import { NOTIFICATION_SEARCH_COLUMNS } from '../../notifications/notifications.constants';
@@ -36,6 +37,7 @@ const USER_SEARCH_COLUMNS = [
 export class UsersService {
   constructor(
     private readonly usersMapper: UsersMapper,
+    private readonly sessionRevocationService: SessionRevocationService,
     @InjectRepository(UserEntity)
     private usersRepository: Repository<UserEntity>,
     @InjectRepository(UserSessionEntity)
@@ -106,7 +108,7 @@ export class UsersService {
       throw new NotFoundException('Session not found');
     }
 
-    await this.sessionsRepository.remove(session);
+    await this.sessionRevocationService.revokeSessions([session.id]);
   }
 
   async updateUserRoles(
@@ -165,6 +167,10 @@ export class UsersService {
     }
 
     await this.usersRepository.update(userId, { status });
+
+    if (status === AccountStatus.BLOCKED) {
+      await this.sessionRevocationService.revokeAllForUser(userId);
+    }
   }
 
   async updateUserBalance(userId: string, balance: number): Promise<void> {

@@ -16,7 +16,7 @@ Status: `covered` · `partial` · `missing` · `unreviewed` (a test file exists,
 | U6 | Billing | — | missing | — |
 | U7 | Guild access | `apps/api/src/modules/notifications/services/twitch-notifications.service.channel.spec.ts` (notification update access and channel-to-guild binding only; `DiscordGuildAccessService` itself is not covered) | partial | 2026-12-01 pass (no env, 8/8 suites, 55/55 tests) |
 | U8 | RBAC | — | missing | — |
-| U9 | JWT strategies | — | missing | — |
+| U9 | JWT strategies | `apps/api/src/modules/auth/services/auth.service.refresh.spec.ts` (refresh strategy and refresh rotation), `session-revocation.service.spec.ts` (access strategy: revoked session; blacklist path not covered) | partial | 2026-12-01 pass (no env, 12/12 suites, 97/97 tests) |
 | U10 | Payload validation | — | missing | — |
 
 ## Integration (external APIs)
@@ -45,6 +45,9 @@ Status: `covered` · `partial` · `missing` · `unreviewed` (a test file exists,
 | `libs/database/src/__tests__/encrypt-stored-tokens.migration.spec.ts` | `EncryptStoredTokens` data migration | unreviewed. 2026-12-01 pass (no env) |
 | `apps/api/src/modules/auth/services/auth.service.discord-login.spec.ts` | Discord login never merges accounts by email (SEC-003) | covered. 2026-12-01 pass (no env, 7/7) |
 | `apps/discord-bot/src/modules/notifications/handlers/send-notification.handler.spec.ts` | Bot refuses to post outside the notification guild (SEC-006) | covered. 2026-12-01 pass (no env, 3/3) |
+| `apps/api/src/modules/auth/services/oauth-state.service.spec.ts` | OAuth state is single-use and bound to provider, intent and user (SEC-004) | covered. 2026-12-01 pass (no env, 9/9) |
+| `apps/api/src/modules/auth/controllers/auth.controller.oauth.spec.ts` | OAuth start endpoints issue a state; callbacks consume it before using the code (SEC-004) | covered. 2026-12-01 pass (no env, 7/7) |
+| `apps/api/src/modules/auth/services/session-revocation.service.spec.ts` | Sessions end immediately on logout/revoke, password change (others) and block (all); access tokens of revoked sessions refused | covered. 2026-12-01 pass (no env, 13/13) |
 | `apps/discord-bot/test/app.e2e-spec.ts` | Nest scaffold, not meaningful | to replace |
 
 ## Infrastructure gaps

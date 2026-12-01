@@ -11,13 +11,12 @@ import {
   Post,
   Query,
   Req,
-  Res,
   UseGuards,
 } from '@nestjs/common';
 import { JwtRefreshGuard, JwtAccessGuard } from '../guards';
-import { AuthService, MeService } from '../services';
+import { AuthService, MeService, OAuthStateService } from '../services';
 import {
-  IRefreshTokenPayloadWithToken,
+  IRefreshTokenPayload,
   IAccessTokenPayload,
   IAuthResponse,
   IUserPayload,
@@ -27,7 +26,10 @@ import { ApiGenericResponses, Feature, FeatureGuard } from '../../../shared';
 import {
   AuthResponseDto,
   LinkDiscordDto,
+  LinkTwitchDto,
   LoginByEmailDto,
+  OAuthCallbackDto,
+  OAuthStartResponseDto,
   RegistrationByEmailDto,
   SessionDto,
   SetTwitchPersonalAuthDto,
@@ -46,6 +48,7 @@ export class AuthController {
     private readonly discordAuthService: DiscordAuthService,
     private readonly twitchUserAuthService: TwitchUserAuthService,
     private readonly meService: MeService,
+    private readonly oauthStateService: OAuthStateService,
   ) {}
 
   @Post('login/email')
@@ -62,20 +65,22 @@ export class AuthController {
     return await this.authService.registerByEmail(data);
   }
 
-  @Post('discord')
+  @Post('discord/start')
   @Feature('register-discord')
   @UseGuards(FeatureGuard)
-  @ApiGenericResponses({ [HttpStatus.MOVED_PERMANENTLY]: String })
-  async redirectForDiscordAuth(@Res() res) {
-    const redirectUri = this.discordAuthService.getDiscordAuthRedirectUri();
-    return res.redirect(redirectUri);
+  @HttpCode(HttpStatus.OK)
+  @ApiGenericResponses({ [HttpStatus.OK]: OAuthStartResponseDto })
+  async startDiscordLogin(): Promise<OAuthStartResponseDto> {
+    const state = await this.oauthStateService.issue('discord', 'login');
+    return { url: this.discordAuthService.getDiscordAuthRedirectUri(state), state };
   }
 
   @Get('discord/authorize')
   @Feature('register-discord')
   @UseGuards(FeatureGuard)
   @ApiGenericResponses({ [HttpStatus.CREATED]: AuthResponseDto })
-  async authByDiscord(@Query('code') code: string): Promise<IAuthResponse> {
+  async authByDiscord(@Query() { code, state }: OAuthCallbackDto): Promise<IAuthResponse> {
+    await this.oauthStateService.consume(state, 'discord', 'login');
     return await this.authService.authByDiscordCode(code);
   }
 
@@ -84,8 +89,8 @@ export class AuthController {
   @UseGuards(JwtRefreshGuard)
   @ApiGenericResponses({ [HttpStatus.CREATED]: AuthResponseDto })
   async refresh(@Req() request): Promise<IAuthResponse> {
-    const { sub, sessionId, refreshToken } = <IRefreshTokenPayloadWithToken>request.user;
-    return await this.authService.refreshToken(sub, sessionId, refreshToken);
+    const { sub, sessionId, jti } = <IRefreshTokenPayload>request.user;
+    return await this.authService.refreshToken(sub, sessionId, jti);
   }
 
   @Post('refresh/discord')
@@ -120,8 +125,8 @@ export class AuthController {
   @UseGuards(JwtAccessGuard)
   @HttpCode(HttpStatus.OK)
   async updateProfile(@Req() request, @Body() data: UpdateProfileDto): Promise<void> {
-    const { sub } = <IAccessTokenPayload>request.user;
-    return await this.meService.updateProfile(sub, data);
+    const { sub, sessionId } = <IAccessTokenPayload>request.user;
+    return await this.meService.updateProfile(sub, data, sessionId);
   }
 
   @Get('sessions')
@@ -145,12 +150,24 @@ export class AuthController {
     return await this.authService.revokeSession(sub, sessionId);
   }
 
+  @Post('discord/link/start')
+  @ApiBearerAuth()
+  @UseGuards(JwtAccessGuard)
+  @HttpCode(HttpStatus.OK)
+  @ApiGenericResponses({ [HttpStatus.OK]: OAuthStartResponseDto })
+  async startDiscordLink(@Req() request): Promise<OAuthStartResponseDto> {
+    const { sub } = <IAccessTokenPayload>request.user;
+    const state = await this.oauthStateService.issue('discord', 'link', sub);
+    return { url: this.discordAuthService.getDiscordAuthRedirectUri(state), state };
+  }
+
   @Post('discord/link')
   @ApiBearerAuth()
   @UseGuards(JwtAccessGuard)
   @HttpCode(HttpStatus.OK)
   async linkDiscord(@Req() request, @Body() data: LinkDiscordDto): Promise<void> {
     const { sub } = <IAccessTokenPayload>request.user;
+    await this.oauthStateService.consume(data.state, 'discord', 'link', sub);
     return await this.authService.linkDiscord(sub, data.code);
   }
 
@@ -163,20 +180,25 @@ export class AuthController {
     return await this.authService.unlinkDiscord(sub);
   }
 
-  @Get('twitch')
-  @ApiGenericResponses({ [HttpStatus.MOVED_PERMANENTLY]: String })
-  async redirectForTwitchAuth(@Res() res) {
-    const redirectUri = await this.twitchUserAuthService.getAuthRedirectUri();
-    return res.redirect(redirectUri);
-  }
-
-  @Get('twitch/link')
+  @Post('twitch/link/start')
   @ApiBearerAuth()
   @UseGuards(JwtAccessGuard)
   @HttpCode(HttpStatus.OK)
-  async linkTwitch(@Req() request, @Query('code') code: string): Promise<void> {
+  @ApiGenericResponses({ [HttpStatus.OK]: OAuthStartResponseDto })
+  async startTwitchLink(@Req() request): Promise<OAuthStartResponseDto> {
     const { sub } = <IAccessTokenPayload>request.user;
-    return await this.authService.linkTwitch(sub, code);
+    const state = await this.oauthStateService.issue('twitch', 'link', sub);
+    return { url: await this.twitchUserAuthService.getAuthRedirectUri(state), state };
+  }
+
+  @Post('twitch/link')
+  @ApiBearerAuth()
+  @UseGuards(JwtAccessGuard)
+  @HttpCode(HttpStatus.OK)
+  async linkTwitch(@Req() request, @Body() data: LinkTwitchDto): Promise<void> {
+    const { sub } = <IAccessTokenPayload>request.user;
+    await this.oauthStateService.consume(data.state, 'twitch', 'link', sub);
+    return await this.authService.linkTwitch(sub, data.code);
   }
 
   @Delete('twitch/unlink')

@@ -3,7 +3,7 @@ import { Module } from '@nestjs/common';
 import { JwtModule, JwtService } from '@nestjs/jwt';
 import { PassportModule } from '@nestjs/passport';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { AuthService, MeService, PasswordService } from './services';
+import { AuthService, MeService, OAuthStateService, PasswordService, SessionRevocationService } from './services';
 import { AuthMapper } from './mappers';
 import { AuthController } from './controllers';
 import { JwtAccessStrategy, JwtRefreshStrategy } from './strategies';
@@ -34,10 +34,12 @@ import { TwitchSubscriptionsModule } from '../twitch-subscriptions/twitch-subscr
     PasswordService,
     AuthService,
     MeService,
+    OAuthStateService,
+    SessionRevocationService,
     AuthMapper,
     JwtAccessStrategy,
     JwtRefreshStrategy,
   ],
-  exports: [],
+  exports: [SessionRevocationService],
 })
 export class AuthModule {}

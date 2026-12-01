@@ -5,12 +5,14 @@ import { UserEntity } from '@libs/database';
 import { Repository } from 'typeorm';
 import { InjectRepository } from '@nestjs/typeorm';
 import { PasswordService } from './password.service';
+import { SessionRevocationService } from './session-revocation.service';
 
 @Injectable()
 export class MeService {
   constructor(
     private readonly authMapper: AuthMapper,
     private readonly passwordService: PasswordService,
+    private readonly sessionRevocationService: SessionRevocationService,
     @InjectRepository(UserEntity)
     private usersRepository: Repository<UserEntity>,
   ) {}
@@ -26,7 +28,7 @@ export class MeService {
     return this.authMapper.toUserPayload(userData);
   }
 
-  async updateProfile(userId: string, data: IUpdateProfileModel): Promise<void> {
+  async updateProfile(userId: string, data: IUpdateProfileModel, currentSessionId: string): Promise<void> {
     const user = await this.usersRepository.findOne({ where: { id: userId } });
     if (!user) {
       throw new NotFoundException('User not found');
@@ -50,5 +52,10 @@ export class MeService {
     }
 
     await this.usersRepository.save(user);
+
+    // A new password ends every other session: whoever knew the old one may be signed in elsewhere.
+    if (data.newPassword) {
+      await this.sessionRevocationService.revokeAllForUser(userId, currentSessionId);
+    }
   }
 }

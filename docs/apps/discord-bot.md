@@ -41,7 +41,7 @@ A new command = provider class with a decorated method + a `*.meta.ts`, added to
 
 | Command | Flow |
 |---|---|
-| `/authorize` | RPC `discord.authenticate` → "already connected" or a link button to Discord OAuth |
+| `/authorize` | RPC `discord.authenticate` → "already connected" or a link button to the web sign-in page (it starts Discord OAuth with a `state`) |
 | `/profile` | RPC `discord.get-profile` → user balance/subscriptions (+ guild's if in a guild) |
 | `/add-destination broadcaster channel [type]` | Admin-only. Autocomplete via RPC `discord.search-streamers` (≥3 chars). Opens an embed modal → preview with Accept/Edit buttons → RPC `discord.add-destination` (personal cost). Only `stream.online` is offered. The `channel` option is limited to text and announcement channels, the same types api accepts. |
 

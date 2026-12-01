@@ -67,6 +67,9 @@ Defined in `libs/redis/src/redis.constants.ts`. Always add new keys there as bui
 | `twitch:webhook:log:{messageId}` | receiver | 20 min | EventSub dedup (`SET NX`) |
 | `twitch:game-name:{gameId}` | api | 7 d | game name cache |
 | `blacklist:access:{jti}` | api | until token exp | revoked access tokens |
+| `auth:oauth-state:{state}` | api | 10 min | pending OAuth flow `{provider, intent, userId}`; consumed with `GETDEL` (`RedisService.getDel`) |
+| `auth:session-revoked:{sessionId}` | api | access TTL + 30 s | revoked session: `JwtAccessStrategy` refuses its access tokens |
+| `auth:refresh-rotated:{sessionId}:{sha256(jti)}` | api | 60 s | refresh token just rotated: a replay within the window is a concurrent refresh, not reuse |
 | `discord:bot:guild_ids` | bot | none | guilds the bot is in |
 | `discord:guild:{guildId}:channels` | bot | 24 h | text channel snapshot |
 | `discord:guild:{guildId}:roles` | api | 10 min | roles from bot |

@@ -51,7 +51,7 @@ Charges are one-time; deleting a notification does not refund. Changing `costTyp
 
 Handlers in `discord-handler/handlers/`, one class per `RpcPatterns.discord.*` pattern (see [messaging.md](../../messaging.md#tcp-rpc)). Conventions:
 
-- Resolve the platform user by `discordId`; if missing throw `RpcBusinessException(NOT_REGISTERED, ..., { authUrl })` so the bot can show a connect button.
+- Resolve the platform user by `discordId`; if missing throw `RpcBusinessException(NOT_REGISTERED, ..., { authUrl })` so the bot can show a connect button. `authUrl` is the frontend sign-in page (`DiscordAuthService.getSignInPageUrl()`), not a Discord authorize URL.
 - Reuse `TwitchNotificationsService` instead of duplicating business rules (e.g. `add-destination` creates a `personal` bot notification; "Insufficient" errors map to `INSUFFICIENT_CREDITS`).
 - Guild-scoped operations check `DiscordGuildAccessService.canAccessGuild`.
 - `suspend` marks a bot notification suspended and writes a `failed` log.

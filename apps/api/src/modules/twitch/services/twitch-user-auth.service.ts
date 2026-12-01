@@ -19,7 +19,7 @@ export class TwitchUserAuthService {
     private readonly twitchAuthConfigService: ConfigType<typeof twitchAuthConfig>,
   ) {}
 
-  async getAuthRedirectUri(): Promise<string> {
+  async getAuthRedirectUri(state: string): Promise<string> {
     const app = await this.getInternalApp();
 
     const params = new URLSearchParams({
@@ -27,6 +27,7 @@ export class TwitchUserAuthService {
       response_type: 'code',
       redirect_uri: this.twitchAuthConfigService.redirectUri,
       scope: this.twitchAuthConfigService.scopes,
+      state,
     });
     return `${this.authBaseUrl}/oauth2/authorize?${params.toString()}`;
   }
