@@ -6,11 +6,7 @@ Remove an entry when it is fixed.
 
 ## Security
 
-| # | Issue | Where | Impact |
-|---|---|---|---|
-| S1 | **Twitch signature check is not awaited.** `TwitchSecretService.verify()` is `async`, but the controller does `const isValid = this.twitchSecretService.verify(...)` without `await`, so `isValid` is a Promise (always truthy). An unknown `clientId` also becomes an unhandled rejection instead of a 4xx. | `apps/webhook-receiver/src/modules/twitch-receiver/controllers/twitch-receiver.controller.ts:43` | Anyone can POST forged EventSub messages: fake `stream.online` (spam notifications to every destination), fake verification/revocation (flip subscription status). |
-| S2 | Discord OAuth tokens are stored **unencrypted** on Discord login and link (only refreshed tokens are encrypted; `decrypt` passes plaintext through). | `apps/api/src/modules/auth/services/auth.service.ts:91`, `:237` | Inconsistent at-rest protection of user tokens. |
-| S3 | CORS `origin: '*'` together with `credentials: true`. | `apps/api/src/main.ts:63` | Overly permissive; browsers ignore credentials with `*`, so it is mostly ineffective, but should be an explicit allow-list. |
+Tracked in the security findings register: [docs/security/findings.md](security/findings.md). Former entries S1 and S2 were fixed as SEC-001 and SEC-002 (pending review). S3 is now SEC-010.
 
 ## Correctness
 
@@ -22,7 +18,7 @@ Remove an entry when it is fixed.
 | C4 | Likely: the hourly subscription cron calls `repository.update([] , …)` when `toEnable`/`toDelete` is empty; TypeORM rejects empty criteria, aborting the run (and the cost release after it). | `apps/api/src/modules/twitch-subscriptions/services/twitch-subscriptions.cron.ts:76-80` |
 | C5 | A webhook notification is suspended on its **first** failed delivery (README says "repeatedly"). | `apps/notification-worker/src/handlers/stream-online.handler.ts:149` |
 | C6 | Worker `nack` + requeue after a partial run can deliver duplicates to destinations already processed. | `stream-online.handler.ts` |
-| C7 | Several fire-and-forget promises (receiver `acknowledgeEvent`/`revokeTwitchSubscription`, `StreamerEventsService.markAs*`): errors are lost. | receiver service, `streamer-events.service.ts` |
+| C7 | Fire-and-forget promises in `StreamerEventsService.markAs*`: errors are lost. (The receiver's `acknowledgeEvent`/`revokeTwitchSubscription` are now awaited, see SEC-001.) | `streamer-events.service.ts` |
 | C8 | `updateWebhookNotification` assigns `costType` twice (harmless duplicate); changing `costType` never re-charges or refunds. | `twitch-notifications.service.ts:270-271` |
 
 ## Operational

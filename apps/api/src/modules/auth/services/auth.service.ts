@@ -79,8 +79,8 @@ export class AuthService {
       if (userData.discordId !== discordMe.id) {
         userData.discordId = discordMe.id;
       }
-      userData.discordAccessToken = accessToken;
-      userData.discordRefreshToken = refreshToken;
+      userData.discordAccessToken = this.crypto.encrypt(accessToken);
+      userData.discordRefreshToken = this.crypto.encrypt(refreshToken);
       userData.discordTokenExpiresAt = new Date(Date.now() + expiresIn * 1000);
       await this.usersRepository.save(userData);
     } else {
@@ -88,9 +88,9 @@ export class AuthService {
         email: discordMe.email,
         displayName: discordMe.globalName,
         discordId: discordMe.id,
-        discordAccessToken: accessToken,
+        discordAccessToken: this.crypto.encrypt(accessToken),
         balance: BASE_BALANCE,
-        discordRefreshToken: refreshToken,
+        discordRefreshToken: this.crypto.encrypt(refreshToken),
         discordTokenExpiresAt: new Date(Date.now() + expiresIn * 1000),
         roles: [],
       });
@@ -218,7 +218,7 @@ export class AuthService {
   }
 
   async linkDiscord(userId: string, code: string): Promise<void> {
-    const { accessToken } = await this.discordAuthService.exchangeCodeForTokens(code);
+    const { accessToken, expiresIn, refreshToken } = await this.discordAuthService.exchangeCodeForTokens(code);
     const discordMe = await this.discordApiService.fetchMeUserByToken(accessToken);
 
     const conflicting = await this.usersRepository.findOne({
@@ -234,7 +234,12 @@ export class AuthService {
 
     await this.usersRepository.update(
       { id: userId },
-      { discordId: discordMe.id, discordAccessToken: accessToken },
+      {
+        discordId: discordMe.id,
+        discordAccessToken: this.crypto.encrypt(accessToken),
+        discordRefreshToken: this.crypto.encrypt(refreshToken),
+        discordTokenExpiresAt: new Date(Date.now() + expiresIn * 1000),
+      },
     );
   }
 
@@ -251,7 +256,7 @@ export class AuthService {
     }
     await this.usersRepository.update(
       { id: userId },
-      { discordId: null, discordAccessToken: null, discordRefreshToken: null },
+      { discordId: null, discordAccessToken: null, discordRefreshToken: null, discordTokenExpiresAt: null },
     );
   }
 

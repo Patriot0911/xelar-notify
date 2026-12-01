@@ -19,6 +19,7 @@ This file is an index. **Do not read all docs up front.** Open only the files wh
 | [docs/infrastructure.md](docs/infrastructure.md) | runs the project, adds env vars, changes Docker/CI, or writes migrations |
 | [docs/libs.md](docs/libs.md) | uses or changes `libs/*` |
 | [docs/known-issues.md](docs/known-issues.md) | debugs odd behaviour, or edits code listed there |
+| [docs/verification/failures.md](docs/verification/failures.md) | works in an area that had verification failures, or records a new one |
 
 ### Services
 
@@ -50,6 +51,14 @@ This file is an index. **Do not read all docs up front.** Open only the files wh
 - Import shared code via `@libs/*` aliases.
 - Keep docs in sync: when you add or change a module, queue, RPC pattern, Redis key, entity or env var, update the matching doc above.
 
-## Project rules
+## Project rules (apply to every agent and session)
 
-<!-- Global project rules will be added here (or linked from here). -->
+These rules are mandatory. The one-line summary always applies. Open the rule file when its trigger matches the task.
+
+| ID | Rule (summary) | Open the file when | File |
+|---|---|---|---|
+| G1 | **Never commit.** No commit, push, merge, rebase or tag; leave changes in the working tree. Only the user's own explicit request lifts this. | doing any git operation | [.claude/project-rules/git.md](.claude/project-rules/git.md) |
+| T1 | **Tests only at the verification stage, written and run only by the verifier.** Developers don't write or run tests. A failure is logged in `docs/verification/failures.md` and handed back to the developer agent. | changing code, finishing a task, or verifying | [.claude/project-rules/testing-and-verification.md](.claude/project-rules/testing-and-verification.md) |
+| C1 | **Comment only for complex functions, non-trivial business logic, or external-API quirks.** Never comment line by line or restate the code. | writing or editing code | [.claude/project-rules/code-comments.md](.claude/project-rules/code-comments.md) |
+
+Agent-specific rules (`.claude/agent-rules/<agent>/`) add to these and never override them.

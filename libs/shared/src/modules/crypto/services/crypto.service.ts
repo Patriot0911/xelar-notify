@@ -1,62 +1,46 @@
 import { AppConfig } from '@libs/config';
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import * as crypto from 'crypto';
-
-const ALGORITHM = 'aes-256-gcm';
-const IV_LENGTH = 16;
-const TAG_LENGTH = 16;
-const ENCRYPTED_PREFIX = 'enc:';
+import {
+  decryptValue,
+  deriveEncryptionKey,
+  encryptValue,
+  isEncryptedValue,
+} from '../aes-gcm';
 
 @Injectable()
 export class CryptoService {
   private readonly key: Buffer;
-  private readonly ENCRYPTED_PREFIX = 'enc:';
 
   constructor(configService: ConfigService<AppConfig>) {
-    const secret = configService.get<string>('ENCRYPTION_KEY');
-    const salt = configService.get<string>('ENCRYPTION_SALT');
-    this.key = crypto.scryptSync(secret!, salt!, 32);
+    this.key = deriveEncryptionKey(
+      configService.get<string>('ENCRYPTION_KEY')!,
+      configService.get<string>('ENCRYPTION_SALT')!,
+    );
   }
 
-  private isEncrypted(value: string): boolean {
-    return value.startsWith(this.ENCRYPTED_PREFIX);
+  isEncrypted(value: string): boolean {
+    return isEncryptedValue(value);
   }
 
-  encrypt(plaintext: string, skipEncryptionCheck: boolean = false): string {
-    if (this.isEncrypted(plaintext) && !skipEncryptionCheck) {
+  /**
+   * Encrypts a secret for storage. Idempotent: a value that is already an
+   * encrypted envelope is returned unchanged, so entities loaded without
+   * decryption can be saved back safely.
+   */
+  encrypt(plaintext: string): string {
+    if (isEncryptedValue(plaintext)) {
       return plaintext;
     }
-    const iv = crypto.randomBytes(IV_LENGTH);
-    const cipher = crypto.createCipheriv(ALGORITHM, this.key, iv);
-
-    const encrypted = Buffer.concat([
-      cipher.update(plaintext, 'utf8'),
-      cipher.final(),
-    ]);
-
-    const tag = cipher.getAuthTag();
-
-    return ENCRYPTED_PREFIX + Buffer.concat([iv, tag, encrypted]).toString('base64');
+    return encryptValue(this.key, plaintext);
   }
 
-  decrypt(ciphertext: string, skipEncryptionCheck: boolean = false): string {
-    if (!this.isEncrypted(ciphertext) && !skipEncryptionCheck) {
-      return ciphertext;
-    }
-
-    const buffer = Buffer.from(
-      ciphertext.slice(ENCRYPTED_PREFIX.length),
-      'base64',
-    );
-
-    const iv = buffer.subarray(0, IV_LENGTH);
-    const tag = buffer.subarray(IV_LENGTH, IV_LENGTH + TAG_LENGTH);
-    const encrypted = buffer.subarray(IV_LENGTH + TAG_LENGTH);
-
-    const decipher = crypto.createDecipheriv(ALGORITHM, this.key, iv);
-    decipher.setAuthTag(tag);
-
-    return decipher.update(encrypted) + decipher.final('utf8');
+  /**
+   * Decrypts a stored secret. Throws when the value is not an encrypted
+   * envelope or fails GCM authentication — plaintext is never passed through
+   * (see docs/security/findings/SEC-002-plaintext-oauth-tokens.md).
+   */
+  decrypt(ciphertext: string): string {
+    return decryptValue(this.key, ciphertext);
   }
 }

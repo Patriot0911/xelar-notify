@@ -102,6 +102,9 @@
       "<rootDir>/libs/"
     ],
     "moduleNameMapper": {
+      "^@libs/(config|database|queue|redis|rpc|shared)$": "<rootDir>/libs/$1/src",
+      "^@libs/(config|database|queue|redis|rpc|shared)/(.*)$": "<rootDir>/libs/$1/src/$2",
+      "^apps/(.*)$": "<rootDir>/apps/$1",
       "^@app/rpc(|/.*)$": "<rootDir>/libs/rpc/src/$1",
       "^@lib/database(|/.*)$": "<rootDir>/libs/database/src/$1",
       "^@libs/queue/queue(|/.*)$": "<rootDir>/libs/queue/src/$1",

@@ -42,6 +42,8 @@ All env vars are validated at boot by the Zod schema `libs/config/src/schemas/co
 - Run / revert: `npm run migration:run` / `npm run migration:revert`.
 - The data source is `libs/database/src/data-source.ts`. Entities must also be listed in `DatabaseModule` (`libs/database/src/database.module.ts`).
 - In production the `migrate` container runs `migration:run && seed:run` before `api` starts.
+- `migration:run` uses `typeorm-ts-node-commonjs` without path aliases: migrations must import shared code by relative path (e.g. `../../../shared/src/modules/crypto/aes-gcm`). Do not put `*.spec.ts` in `migrations/`, because the glob would load it. Put migration tests in `libs/database/src/__tests__/`.
+- Data migrations that touch encrypted columns (e.g. `EncryptStoredTokens1783500000000`) need `ENCRYPTION_KEY`/`ENCRYPTION_SALT` in the migrate environment.
 
 ## Docker
 

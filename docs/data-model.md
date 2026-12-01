@@ -27,7 +27,7 @@ erDiagram
 
 | Table | Entity | Key columns / notes |
 |---|---|---|
-| `users` | `UserEntity` | `balance` decimal(3,1); `email`, `discord_id` unique nullable; `password` bcrypt (nullable for Discord-only); `status` active/blocked; Discord + Twitch OAuth tokens and expiry |
+| `users` | `UserEntity` | `balance` decimal(3,1); `email`, `discord_id` unique nullable; `password` bcrypt (nullable for Discord-only); `status` active/blocked; Discord + Twitch OAuth tokens (**encrypted**, `enc:` envelope) and expiry |
 | `user_sessions` | `UserSessionEntity` | one row per login; `refresh_token_hash` (bcrypt), `expires_at`; cascade on user delete |
 | `roles` | `RoleEntity` | `name` unique, `rolePriority` int, `permissions` enum array |
 | `twitch_apps` | `TwitchAppEntity` | `client_id` unique; `client_secret`, `webhook_secret`, `access_token` **encrypted**; `current_cost`/`max_cost`; `status` |
@@ -55,4 +55,4 @@ erDiagram
 
 ## Encrypted columns
 
-`CryptoService` (`libs/shared`, AES-256-GCM, values prefixed `enc:`; `decrypt` passes non-prefixed values through). Encrypted: Twitch app secrets/tokens (via `TwitchAppsRepository`), user Twitch tokens, refreshed Discord tokens. Never read these columns with plain repository calls and expect plaintext — go through the owning service/repository.
+`CryptoService` (`libs/shared`, AES-256-GCM, values prefixed `enc:`; `decrypt` is strict and throws on non-envelope values). Encrypted: Twitch app secrets/tokens (via `TwitchAppsRepository`), all user Discord and Twitch tokens (every write path). Migration `EncryptStoredTokens1783500000000` encrypted legacy plaintext rows. Never read these columns with plain repository calls and expect plaintext — go through the owning service/repository. See [SEC-002](security/findings/SEC-002-plaintext-oauth-tokens.md).
