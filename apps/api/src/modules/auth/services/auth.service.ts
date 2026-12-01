@@ -10,6 +10,7 @@ import {
 import { AccountStatus, Permission, TwitchStreamerEntity, UserEntity, UserSessionEntity } from '@libs/database/entities';
 import {
   BadRequestException,
+  ConflictException,
   ForbiddenException,
   Inject,
   Injectable,
@@ -64,20 +65,32 @@ export class AuthService {
     const { accessToken, expiresIn, refreshToken, } = await this.discordAuthService.exchangeCodeForTokens(code);
     const discordMe = await this.discordApiService.fetchMeUserByToken(accessToken);
 
+    // SEC-003: a Discord login only ever resolves to the account already linked to this Discord id.
+    // Accounts are never merged by email: neither Discord emails nor local emails are proven to belong
+    // to the person logging in, so an email match would allow account takeover / pre-account hijacking.
     let userData = await this.usersRepository.findOne({
-      where: [
-        { email: discordMe.email },
-        { discordId: discordMe.id },
-      ],
+      where: { discordId: discordMe.id },
       relations: { roles: true },
     });
+
+    // Only a Discord-verified email is ever stored on a new account.
+    const verifiedEmail = discordMe.verified && discordMe.email ? discordMe.email : null;
+
+    if (!userData && verifiedEmail) {
+      const emailOwner = await this.usersRepository.findOne({
+        where: { email: verifiedEmail },
+        select: { id: true },
+      });
+      if (emailOwner) {
+        throw new ConflictException(
+          'An account with this email already exists. Sign in with your email and password, then link Discord in your profile settings.',
+        );
+      }
+    }
 
     if (userData) {
       if (userData.status === AccountStatus.BLOCKED) {
         throw new ForbiddenException('Account is blocked');
-      }
-      if (userData.discordId !== discordMe.id) {
-        userData.discordId = discordMe.id;
       }
       userData.discordAccessToken = this.crypto.encrypt(accessToken);
       userData.discordRefreshToken = this.crypto.encrypt(refreshToken);
@@ -85,7 +98,7 @@ export class AuthService {
       await this.usersRepository.save(userData);
     } else {
       const newUser = this.usersRepository.create({
-        email: discordMe.email,
+        email: verifiedEmail,
         displayName: discordMe.globalName,
         discordId: discordMe.id,
         discordAccessToken: this.crypto.encrypt(accessToken),
@@ -221,11 +234,11 @@ export class AuthService {
     const { accessToken, expiresIn, refreshToken } = await this.discordAuthService.exchangeCodeForTokens(code);
     const discordMe = await this.discordApiService.fetchMeUserByToken(accessToken);
 
+    // SEC-003: the only conflict is this Discord id already belonging to another account. The Discord
+    // email is not an ownership signal, so it neither blocks nor drives linking.
     const conflicting = await this.usersRepository.findOne({
-      where: [
-        { discordId: discordMe.id },
-        { email: discordMe.email },
-      ],
+      where: { discordId: discordMe.id },
+      select: { id: true },
     });
     if (conflicting && conflicting.id !== userId) {
       // todo: notify admin

@@ -2,7 +2,7 @@
 
 | Severity | Likelihood | Impact | Confidence | Status | CWE | OWASP |
 |---|---|---|---|---|---|---|
-| High | Medium | High | Likely | Open | CWE-287, CWE-640 | A07:2021 / API2:2023 |
+| High | Medium | High | Confirmed | Fixed (pending review) | CWE-287, CWE-640 | A07:2021 / API2:2023 |
 
 ## Summary
 `authByDiscordCode` looks up the local user with `email = discordMe.email OR discordId = discordMe.id`. When it finds a user, it attaches the Discord id and issues a session for that user. It never checks Discord's `verified` flag; the mapper reads it, but nothing uses it. Email registration has no email verification either. Together these allow two attacks:
@@ -28,6 +28,16 @@ where: [{ email: discordMe.email }, { discordId: discordMe.id }]
 ...
 if (userData.discordId !== discordMe.id) userData.discordId = discordMe.id;   // silent re-link
 ```
+
+## Applied fix (2026-12-01, pending review)
+- `authByDiscordCode` (`apps/api/src/modules/auth/services/auth.service.ts`) looks the user up by `discordId` only and never re-links or merges.
+- With no linked account, a **verified** Discord email that already belongs to another account → `409 Conflict` ("sign in with email and password, then link Discord in your profile settings"). No session, no write.
+- An **unverified** Discord email is never matched or stored: a new account is created with `email = null`.
+- `linkDiscord` conflicts only on the Discord id; the Discord email no longer blocks linking.
+- Frontend: no change needed. The Discord callback page shows the API error message as is.
+- Not done (separate work): email verification for `registerByEmail`. With no auto-merge, a pre-registered victim email can no longer hijack anything, but it can block that person from creating an account via Discord with the same verified email (they get the 409).
+- Tests: `apps/api/src/modules/auth/services/auth.service.discord-login.spec.ts` (7 cases), see [verification report](../../verification/reports/2026-12-01-sec-003-sec-006.md).
+- Manual: run the read-only audit from "Rollout notes" for accounts that were merged before the fix.
 
 ## Reference solution
 - Look up by `discordId` only.

@@ -43,11 +43,11 @@ A new command = provider class with a decorated method + a `*.meta.ts`, added to
 |---|---|
 | `/authorize` | RPC `discord.authenticate` → "already connected" or a link button to Discord OAuth |
 | `/profile` | RPC `discord.get-profile` → user balance/subscriptions (+ guild's if in a guild) |
-| `/add-destination broadcaster channel [type]` | Admin-only. Autocomplete via RPC `discord.search-streamers` (≥3 chars). Opens an embed modal → preview with Accept/Edit buttons → RPC `discord.add-destination` (personal cost). Only `stream.online` is offered. |
+| `/add-destination broadcaster channel [type]` | Admin-only. Autocomplete via RPC `discord.search-streamers` (≥3 chars). Opens an embed modal → preview with Accept/Edit buttons → RPC `discord.add-destination` (personal cost). Only `stream.online` is offered. The `channel` option is limited to text and announcement channels, the same types api accepts. |
 
 ## Delivery (`discord.notifications.send`)
 
-Fetch channel → must be text-based → `channel.send(messagePayload)`. On any failure call RPC `discord.notifications.suspend` (api marks it suspended and logs `failed`).
+Fetch channel → must be text-based → must not be a DM and `channel.guildId` must equal the message's `discordGuildId` (SEC-006) → `channel.send(messagePayload)`. On any failure call RPC `discord.notifications.suspend` (api marks it suspended and logs `failed`).
 
 ## Guild/channel sync
 

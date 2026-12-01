@@ -10,13 +10,13 @@ Modules: `apps/api/src/modules/auth`, `roles`, `users`.
 |---|---|---|
 | `POST login/email` | — | bcrypt check, blocked users rejected |
 | `POST register/email` | `@Feature('register-email')` | creates user with balance 10 |
-| `POST discord` → `GET discord/authorize?code=` | `@Feature('register-discord')` | Discord OAuth (`identify email guilds guilds.members.read connections`); finds user by email **or** discordId, else creates (balance 10) |
+| `POST discord` → `GET discord/authorize?code=` | `@Feature('register-discord')` | Discord OAuth (`identify email guilds guilds.members.read connections`); finds user by `discordId` only, never by email (SEC-003). No linked account: if the Discord email is verified and already used by another account → 409 "sign in and link Discord in settings"; otherwise creates a user (balance 10) with the email only if Discord marks it verified |
 | `POST refresh` | `JwtRefreshGuard` | rotates tokens within the same session |
 | `POST refresh/discord` | access | refreshes Discord token if expired |
 | `POST logout` | access | deletes session, blacklists access `jti` in Redis until expiry |
 | `GET/PATCH me` | access | profile; password change requires the old one if a password exists |
 | `GET sessions`, `DELETE sessions/:id` | access | list (expired ones are skipped) / revoke |
-| `POST discord/link`, `DELETE discord/unlink` | access | unlink requires a password to be set |
+| `POST discord/link`, `DELETE discord/unlink` | access | link fails only if the Discord id is linked to another account (the Discord email is ignored, SEC-003); unlink requires a password to be set |
 | `GET twitch` → `GET twitch/link?code=` | access for link | Twitch OAuth via the **internal** app (scopes `channel:read:subscriptions bits:read`); links streamer → user, enables personal subscriptions, migrates subscriptions to user token |
 | `DELETE twitch/unlink` | access | downgrades subscriptions back to the pool, clears tokens |
 | `PATCH twitch/authorization {enabled}` | access | toggles `allowPersonalSubscriptions` and migrates/downgrades |

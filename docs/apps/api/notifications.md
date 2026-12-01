@@ -34,7 +34,7 @@ Charges are one-time; deleting a notification does not refund. Changing `costTyp
 |---|---|---|
 | GET | `bot`, `webhook` | current user's notifications, paginated + search, each with `lastSentAt` |
 | GET | `discord/:discordGuildId/bot`, `.../webhook` | guild's notifications (`DiscordGuard` + access) |
-| POST | `discord` | bot notification (body `guildId`, `channelId`, `broadcasterId`, `event`, `payload`, `costType`, `gameFilters`) |
+| POST | `discord` | bot notification (body `guildId`, `channelId`, `broadcasterId`, `event`, `payload`, `costType`, `gameFilters`). `channelId` must be a text/announcement channel of `guildId` per the bot snapshot (`DiscordBotService.getGuildTextChannels`), else 400 (SEC-006). Same check on PATCH when `channelId` changes; PATCH re-checks guild access for the owner too |
 | POST | `discord/:guildId/webhook` | guild-bound webhook |
 | POST | `webhook` | personal webhook (no guild) |
 | PATCH/DELETE | `discord/:id`, `webhook/:id` | update / delete |

@@ -5,8 +5,8 @@ The index of all security findings. One row per root cause; details are in `find
 | ID | Title | Severity | Confidence | Status | Area | Updated |
 |---|---|---|---|---|---|---|
 | [SEC-001](findings/SEC-001-eventsub-signature-not-awaited.md) | Twitch EventSub signature check not awaited (forged webhooks accepted) | Critical | Confirmed | Fixed (pending review) | webhook-receiver | 2026-12-01 |
-| [SEC-003](findings/SEC-003-discord-login-unverified-email-linking.md) | Discord login merges accounts by unverified email (account takeover) | High | Likely | Open | api / auth | 2026-12-01 |
-| [SEC-006](findings/SEC-006-cross-guild-channel-idor.md) | Bot notifications can target any channel in any guild | High | Likely | Open | api / notifications, discord-bot | 2026-12-01 |
+| [SEC-003](findings/SEC-003-discord-login-unverified-email-linking.md) | Discord login merges accounts by unverified email (account takeover) | High | Confirmed | Fixed (pending review) | api / auth | 2026-12-01 |
+| [SEC-006](findings/SEC-006-cross-guild-channel-idor.md) | Bot notifications can target any channel in any guild | High | Confirmed | Fixed (pending review) | api / notifications, discord-bot | 2026-12-01 |
 | [SEC-002](findings/SEC-002-plaintext-oauth-tokens.md) | OAuth tokens stored in plaintext; `decrypt()` plaintext fallback | Medium | Confirmed | Fixed (pending review) | api / auth, libs/shared, database | 2026-12-01 |
 | [SEC-004](findings/SEC-004-oauth-missing-state.md) | OAuth flows have no `state` (login CSRF / forced linking) | Medium | Confirmed | Open | api / auth, frontend | 2026-12-01 |
 | [SEC-005](findings/SEC-005-refresh-token-hash-truncated.md) | Refresh-token rotation ineffective (bcrypt 72-byte truncation) | Medium | Confirmed | Open | api / auth | 2026-12-01 |

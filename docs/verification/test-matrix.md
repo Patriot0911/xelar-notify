@@ -14,7 +14,7 @@ Status: `covered` · `partial` · `missing` · `unreviewed` (a test file exists,
 | U4 | Template interpolation | — | missing | — |
 | U5 | Game filter and dispatch selection | — | missing | — |
 | U6 | Billing | — | missing | — |
-| U7 | Guild access | — | missing | — |
+| U7 | Guild access | `apps/api/src/modules/notifications/services/twitch-notifications.service.channel.spec.ts` (notification update access and channel-to-guild binding only; `DiscordGuildAccessService` itself is not covered) | partial | 2026-12-01 pass (no env, 8/8 suites, 55/55 tests) |
 | U8 | RBAC | — | missing | — |
 | U9 | JWT strategies | — | missing | — |
 | U10 | Payload validation | — | missing | — |
@@ -43,6 +43,8 @@ Status: `covered` · `partial` · `missing` · `unreviewed` (a test file exists,
 |---|---|---|
 | `apps/api/src/modules/auth/services/auth.service.tokens.spec.ts` | OAuth tokens encrypted on write (SEC-002) | unreviewed. 2026-12-01 pass (no env, 3/3) **without** the `@libs/config` mock, which was removed after the api services switched to `@libs/config/configs` (see failures.md, [report](reports/2026-12-01-libs-config-imports.md)) |
 | `libs/database/src/__tests__/encrypt-stored-tokens.migration.spec.ts` | `EncryptStoredTokens` data migration | unreviewed. 2026-12-01 pass (no env) |
+| `apps/api/src/modules/auth/services/auth.service.discord-login.spec.ts` | Discord login never merges accounts by email (SEC-003) | covered. 2026-12-01 pass (no env, 7/7), [report](reports/2026-12-01-sec-003-sec-006.md) |
+| `apps/discord-bot/src/modules/notifications/handlers/send-notification.handler.spec.ts` | Bot refuses to post outside the notification guild (SEC-006) | covered. 2026-12-01 pass (no env, 3/3), [report](reports/2026-12-01-sec-003-sec-006.md) |
 | `apps/discord-bot/test/app.e2e-spec.ts` | Nest scaffold, not meaningful | to replace |
 
 ## Infrastructure gaps
