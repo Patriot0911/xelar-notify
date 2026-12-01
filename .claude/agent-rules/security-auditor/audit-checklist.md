@@ -13,12 +13,12 @@ Mapping: OWASP ASVS chapters / OWASP API Security Top 10 where relevant.
 - Every route has the right guard; RBAC any-of semantics; role-priority rules on all role/user mutations.
 - Object-level checks (IDOR) on every `:id` route: notifications, logs, sessions, guild resources.
 - Guild access derivation (owner/admin/managerPermission), cache staleness after permission loss.
-- RPC handlers: they trust the caller's `discordId` — evaluate network trust.
+- RPC / internal handlers: what identity they trust from the caller, and whether network position alone is treated as authentication.
 
 ## 3. Input validation and injection
 - `ValidationPipe` whitelist on all DTOs; `forbidNonWhitelisted`; nested DTO validation.
 - TypeORM: raw SQL / string-built `where`, `orderBy` from user input, ILIKE escaping.
-- Payload templates: interpolation into JSON (`${var}` with stream title etc.) → JSON breaking, Discord mention abuse (`@everyone`, `allowed_mentions`).
+- User-controlled templates: how variables are interpolated (structure breaking, injection), and output-side controls such as Discord `allowed_mentions`.
 - Log injection (headers, ids written to logs).
 
 ## 4. Webhooks (inbound and outbound)
@@ -34,12 +34,12 @@ Mapping: OWASP ASVS chapters / OWASP API Security Top 10 where relevant.
 - Rate limiting (auth, public, webhook endpoints), body size limits, pagination caps.
 
 ## 7. Messaging and internal services
-- RabbitMQ per-user permissions (least privilege), vhost, TLS; Redis auth/ACL (config has user/password but clients don't use them), Postgres exposure.
+- RabbitMQ per-user permissions (least privilege), vhost, TLS; Redis auth/ACL (configured and actually used by every client), Postgres exposure.
 - TCP RPC authentication and binding addresses.
 
 ## 8. Infrastructure and supply chain
 - Dockerfiles: non-root user, base image pinning, `npm install` vs `npm ci`, dev deps in runtime.
-- `docker-compose.yml` port bindings; CI: action pinning by SHA, secrets usage, no tests before deploy.
+- `docker-compose.yml` port bindings; CI: action pinning by SHA, secrets usage, tests gating deploy.
 - Dependencies: run `npm audit --omit=dev --json` (read-only) and check advisories for direct deps.
 
 ## 9. Privacy and data lifecycle

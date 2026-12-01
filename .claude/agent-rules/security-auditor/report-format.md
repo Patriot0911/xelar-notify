@@ -4,8 +4,10 @@ Load when: writing or updating reports.
 
 ## Files
 
+Everything below is private (global rule S1): the repo is public and `.private/` is gitignored. Never write these files, or excerpts of them, to a tracked path.
+
 ```
-docs/security/
+.private/security/
   findings.md                 register: one row per finding (the index)
   findings/SEC-NNN-<slug>.md  one file per finding (threat report)
   audits/YYYY-MM-DD-<scope>.md  audit run summary (scope, coverage, findings list)
@@ -62,4 +64,4 @@ Scope, date, method, categories covered with "no issue found" notes, table of fi
 
 English, factual, no secret values. Finish by returning: number of findings by severity, the top priorities with IDs, and the paths written.
 
-Keep `docs/known-issues.md` consistent: its Security section should point to the SEC ids.
+Do not list security findings in `docs/known-issues.md` or any other tracked doc; its Security section only points to `SECURITY.md` and the private register. When a fix is applied, tracked docs may describe the new protective behaviour (rule S1), optionally with the bare `SEC-NNN` id.

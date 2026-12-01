@@ -6,7 +6,7 @@ Remove an entry when it is fixed.
 
 ## Security
 
-Tracked in the security findings register: [docs/security/findings.md](security/findings.md). Former entries S1 and S2 were fixed as SEC-001 and SEC-002 (pending review). S3 is now SEC-010.
+Security issues are not listed in this public repository (rule S1). They are tracked privately; see [SECURITY.md](../SECURITY.md) for how to report one.
 
 ## Correctness
 

@@ -55,4 +55,4 @@ erDiagram
 
 ## Encrypted columns
 
-`CryptoService` (`libs/shared`, AES-256-GCM, values prefixed `enc:`; `decrypt` is strict and throws on non-envelope values). Encrypted: Twitch app secrets/tokens (via `TwitchAppsRepository`), all user Discord and Twitch tokens (every write path). Migration `EncryptStoredTokens1783500000000` encrypted legacy plaintext rows. Never read these columns with plain repository calls and expect plaintext — go through the owning service/repository. See [SEC-002](security/findings/SEC-002-plaintext-oauth-tokens.md).
+`CryptoService` (`libs/shared`, AES-256-GCM, values prefixed `enc:`; `decrypt` is strict and throws on non-envelope values). Encrypted: Twitch app secrets/tokens (via `TwitchAppsRepository`), all user Discord and Twitch tokens (every write path). Migration `EncryptStoredTokens1783500000000` encrypted legacy plaintext rows. Never read these columns with plain repository calls and expect plaintext — go through the owning service/repository.

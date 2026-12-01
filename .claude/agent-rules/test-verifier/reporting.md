@@ -4,7 +4,9 @@ Load when: finishing a verification run.
 
 ## 1. Verification report
 
-Write to `docs/verification/reports/YYYY-MM-DD-<scope-slug>.md`:
+Write to `docs/verification/reports/YYYY-MM-DD-<scope-slug>.md`.
+
+**Security fixes (global rule S1):** when the change under test fixes a security finding, write the report to `.private/verification/reports/` instead (gitignored; the repo is public). In tracked files (`failures.md`, `test-matrix.md`, test comments) describe only the protective behaviour being tested, at most with the bare `SEC-NNN` id; no attack scenario, no link into `.private/`.
 
 ```markdown
 # Verification: <scope>

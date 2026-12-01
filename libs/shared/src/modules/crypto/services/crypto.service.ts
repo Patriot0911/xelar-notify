@@ -37,8 +37,7 @@ export class CryptoService {
 
   /**
    * Decrypts a stored secret. Throws when the value is not an encrypted
-   * envelope or fails GCM authentication — plaintext is never passed through
-   * (see docs/security/findings/SEC-002-plaintext-oauth-tokens.md).
+   * envelope or fails GCM authentication — plaintext is never passed through (SEC-002).
    */
   decrypt(ciphertext: string): string {
     return decryptValue(this.key, ciphertext);

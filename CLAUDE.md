@@ -41,7 +41,8 @@ This file is an index. **Do not read all docs up front.** Open only the files wh
 | Location | Content |
 |---|---|
 | [docs/research/youtube/](docs/research/youtube/) | YouTube API integration research reports |
-| `docs/security/` | security findings register (`findings.md`), per-finding threat reports, audit summaries — read when a task touches auth, secrets, webhooks or other security-sensitive code |
+| `.private/security/` | **gitignored, local only** (rule S1). Security findings register (`findings.md`), per-finding threat reports, audit summaries, threat model — read when a task touches auth, secrets, webhooks or other security-sensitive code; may be absent on a fresh clone |
+| [SECURITY.md](SECURITY.md) | public vulnerability reporting policy |
 | `.claude/agents/youtube-api-researcher.md` | subagent for new YouTube API research (rules in `.claude/agent-rules/youtube-api-researcher/`) |
 | `.claude/agents/security-auditor.md` | subagent for security audits, threat reports and reference fixes (rules in `.claude/agent-rules/security-auditor/`) |
 | `.claude/agents/test-verifier.md` | the verifier of rule T1: writes and runs unit, integration and e2e tests, reports in `docs/verification/reports/` (rules in `.claude/agent-rules/test-verifier/`) |
@@ -62,5 +63,6 @@ These rules are mandatory. The one-line summary always applies. Open the rule fi
 | G1 | **Never commit.** No commit, push, merge, rebase or tag; leave changes in the working tree. Only the user's own explicit request lifts this. | doing any git operation | [.claude/project-rules/git.md](.claude/project-rules/git.md) |
 | T1 | **Tests only at the verification stage, written and run only by the verifier.** Developers don't write or run tests. A failure is logged in `docs/verification/failures.md` and handed back to the developer agent. | changing code, finishing a task, or verifying | [.claude/project-rules/testing-and-verification.md](.claude/project-rules/testing-and-verification.md) |
 | C1 | **Comment only for complex functions, non-trivial business logic, or external-API quirks.** Never comment line by line or restate the code. | writing or editing code | [.claude/project-rules/code-comments.md](.claude/project-rules/code-comments.md) |
+| S1 | **Security details stay private: the repo is public.** Findings, threat models and security verification reports go to gitignored `.private/`; tracked files may carry only a `SEC-NNN` id and descriptions of implemented protections, never anything about open issues. | finding, documenting, fixing or verifying a security issue | [.claude/project-rules/security-disclosure.md](.claude/project-rules/security-disclosure.md) |
 
 Agent-specific rules (`.claude/agent-rules/<agent>/`) add to these and never override them.

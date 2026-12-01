@@ -40,6 +40,5 @@ apps/webhook-receiver/src/
 ## Gotchas
 
 - See [known-issues.md](../known-issues.md): the listen port ignores `WEBHOOK_RECEIVER_PORT`.
-- Security: [SEC-001](../security/findings/SEC-001-eventsub-signature-not-awaited.md) (fixed). Open: SEC-011 (decrypted secret cached in Redis), SEC-013, SEC-017.
 - Verification must stay awaited and come before any side effect; covered by `twitch-receiver.controller.spec.ts`.
 - Adding a new source: add a separate module/controller with its own verification and dedup key prefix; keep the receiver stateless and publish to a queue — do not call business logic here.
