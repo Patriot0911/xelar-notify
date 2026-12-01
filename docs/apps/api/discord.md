@@ -9,8 +9,8 @@ Module: `apps/api/src/modules/discord`. HTTP client base URL `https://discord.co
 | Service | Responsibility |
 |---|---|
 | `DiscordAuthService` | OAuth URL, code exchange, refresh (401 → `DiscordTokenRevokedException`) |
-| `DiscordTokenService` | `getValidToken(userId)`, `validateConnection(userId)`; refreshes expired tokens and stores them encrypted |
-| `DiscordApiService` | `users/@me`, user guilds (cached 30 min in Redis) |
+| `DiscordTokenService` | `getValidToken(userId)`, `validateConnection(userId)`; refreshes expired tokens under a per-user Redis lock (refresh tokens are single-use) and stores them encrypted; clears tokens only when Discord refuses the grant |
+| `DiscordApiService` | `users/@me`, user guilds (cached 30 min in Redis, single-flight via Redis lock; a 429 sets a shared Redis cooldown for `retry_after`, waits ≤ 5 s, else answers 503) |
 | `DiscordGuildService` | guild list for the UI, guild info, `getOrCreateGuild` (new guild balance 5), guild balance check/deduct, `managerPermission` |
 | `DiscordGuildAccessService` | `canAccessGuild` / `canManageGuild` / `assert*` (cached 2 h) |
 | `DiscordBotService` | bot data via Redis snapshot or `bot.*` RPC (`BOT_RPC_CLIENT`) |

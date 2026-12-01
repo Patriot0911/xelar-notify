@@ -1,7 +1,9 @@
-import { firstValueFrom, map, Observable, race, switchMap, take, timer } from 'rxjs';
-import { Injectable, Inject, InternalServerErrorException } from '@nestjs/common';
+import { HttpException, Injectable, Inject, ServiceUnavailableException } from '@nestjs/common';
 import { REDIS_CHANNEL_CLIENT, REDIS_CLIENT } from './redis.constants';
 import Redis from 'ioredis';
+
+const GET_OR_SET_POLL_MS = 100;
+const GET_OR_SET_FAILURE_MS = 1_000;
 
 @Injectable()
 export class RedisService {
@@ -27,35 +29,6 @@ export class RedisService {
     await this.subscriber.unsubscribe(channel);
   }
 
-  private waitForCacheReady<T>(
-    cacheKey: string,
-    channelKey: string,
-    timeoutMs: number,
-  ): Promise<T> {
-    const message$ = new Observable<T>((observer) => {
-      this.subscribe(channelKey, (message) => {
-        observer.next(JSON.parse(message));
-        observer.complete();
-      });
-      return () => this.unsubscribe(channelKey);
-    });
-
-    const onMessage$ = message$.pipe(take(1));
-
-    const onTimeout$: Observable<T> = timer(timeoutMs).pipe(
-      take(1),
-      switchMap(() => this.get<T>(cacheKey)),
-      map((cached) => {
-        if (cached !== null) {
-          return cached;
-        }
-        throw new InternalServerErrorException(`Timeout waiting for cache key "${cacheKey}" to be set`);
-      }),
-    );
-
-    return firstValueFrom(race(onMessage$, onTimeout$));
-  }
-
   async set<T>(key: string, value: T, ttlSeconds?: number): Promise<void> {
     const serialized = JSON.stringify(value);
     if (ttlSeconds) {
@@ -65,11 +38,17 @@ export class RedisService {
     }
   }
 
+  /**
+   * Stampede guard: only the holder of `lock:{key}` runs the resolver; everyone else polls the cache.
+   * A resolver that fails with a non-4xx error leaves `failed:{key}` for a moment: callers that see it get a retryable 503 at once
+   * instead of each repeating the failing call. A waiter that sees neither a value nor a free lock within
+   * `waitMs` also gets a 503; the resolver never runs without the lock.
+   */
   async getOrSet<T>(
     cacheKey: string,
     resolver: () => Promise<T>,
     ttl: number,
-    timeoutMs = 3000,
+    waitMs = 10_000,
   ): Promise<T> {
     const cached = await this.get<T>(cacheKey);
     if (cached !== null) {
@@ -77,26 +56,65 @@ export class RedisService {
     }
 
     const lockKey = `lock:${cacheKey}`;
-    const channelKey = `notify:${cacheKey}`;
+    const failedKey = `failed:${cacheKey}`;
+    const lockTtl = Math.ceil(waitMs / 1000) + 5;
+    const deadline = Date.now() + waitMs;
 
-    const acquired = await this.setNX(lockKey, '1', 10);
+    while (true) {
+      if (await this.exists(failedKey)) {
+        throw new ServiceUnavailableException('Resource is temporarily unavailable, please retry');
+      }
+      if (await this.setNX(lockKey, '1', lockTtl)) {
+        return this.resolveUnderLock(cacheKey, lockKey, resolver, ttl);
+      }
 
-    if (!acquired) {
-      return this.waitForCacheReady<T>(cacheKey, channelKey, timeoutMs);
+      const value = await this.waitWhileLocked<T>(cacheKey, lockKey, deadline);
+      if (value !== null) {
+        return value;
+      }
+      if (Date.now() >= deadline) {
+        throw new ServiceUnavailableException('Resource is busy, please retry');
+      }
     }
+  }
 
+  private async resolveUnderLock<T>(
+    cacheKey: string,
+    lockKey: string,
+    resolver: () => Promise<T>,
+    ttl: number,
+  ): Promise<T> {
     try {
-      // double-check
       const cached = await this.get<T>(cacheKey);
       if (cached !== null) return cached;
 
-      const result = await resolver();
+      let result: T;
+      try {
+        result = await resolver();
+      } catch (e) {
+        // 4xx are answers (no access, not found) that waiters should get themselves, not a 503.
+        const isClientError = e instanceof HttpException && e.getStatus() < 500;
+        if (!isClientError) {
+          await this.setForMs(`failed:${cacheKey}`, '1', GET_OR_SET_FAILURE_MS);
+        }
+        throw e;
+      }
       await this.set(cacheKey, result, ttl);
-      await this.publish(channelKey, JSON.stringify(result));
       return result;
     } finally {
       await this.delete(lockKey);
     }
+  }
+
+  /** Polls until the value appears (returns it), the lock is released or the deadline passes (returns null). */
+  private async waitWhileLocked<T>(cacheKey: string, lockKey: string, deadline: number): Promise<T | null> {
+    while (Date.now() < deadline) {
+      await new Promise((resolve) => setTimeout(resolve, GET_OR_SET_POLL_MS));
+      const value = await this.get<T>(cacheKey);
+      if (value !== null) return value;
+      if (!(await this.exists(lockKey))) return null;
+    }
+    return null;
   }
 
   async get<T>(key: string): Promise<T | null> {
@@ -110,6 +128,15 @@ export class RedisService {
     const value = await this.client.getdel(key);
     if (!value) return null;
     return JSON.parse(value) as T;
+  }
+
+  async setForMs<T>(key: string, value: T, ttlMs: number): Promise<void> {
+    await this.client.set(key, JSON.stringify(value), 'PX', ttlMs);
+  }
+
+  /** Remaining TTL in ms; negative when the key is missing (-2) or has no expiry (-1). */
+  async pttl(key: string): Promise<number> {
+    return this.client.pttl(key);
   }
 
   async exists(key: string): Promise<boolean> {

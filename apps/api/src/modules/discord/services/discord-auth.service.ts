@@ -91,9 +91,10 @@ export class DiscordAuthService {
       );
       return this.discordAuthMapper.apiToTokensModel(data);
     } catch(e) {
-      const { message, status } = <AxiosError> e;
+      const { message, status, response } = <AxiosError<{ error?: string }>> e;
       console.error(message);
-      if (status === 401) {
+      // Discord answers a used, expired or revoked refresh token with 400 `invalid_grant`.
+      if (status === 401 || (status === 400 && response?.data?.error === 'invalid_grant')) {
         throw new DiscordTokenRevokedException();
       }
       throw new InternalServerErrorException(

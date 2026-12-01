@@ -20,6 +20,10 @@ export class GuildSyncService implements OnModuleInit {
   }
 
   async syncGuilds(): Promise<string[]> {
+    // Before `ready` the guild cache is empty; writing it would mark every guild as "no bot" in Redis.
+    if (!this.client.isReady()) {
+      return this.getBotGuildIds();
+    }
     const guildIds = [...this.client.guilds.cache.keys()];
     await this.redis.set(botGuildIds(), guildIds);
     console.log(`Synced ${guildIds.length} guilds to Redis`);

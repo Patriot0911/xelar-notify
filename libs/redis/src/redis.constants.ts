@@ -28,6 +28,12 @@ export const botGuildIds = () =>
 export const userGuilds = (userId: string) =>
   `discord:users:${userId}:guild_ids`;
 
+export const discordUserGuildsRateLimit = (userId: string) =>
+  `discord:users:${userId}:guilds_rate_limited`;
+
+export const discordTokenRefreshLock = (userId: string) =>
+  `discord:users:${userId}:token_refresh_lock`;
+
 export const discordGuildChannels = (guildId: string) =>
   `discord:guild:${guildId}:channels`;
 

@@ -166,11 +166,17 @@ export class DiscordGuildService {
     if (guild !== null) {
       return guild;
     }
-    const createdGuild = this.discordGuildRepository.create({
-      balance: BASE_GUILD_BALANCE,
-      discordGuildId: guildId,
+    // Concurrent first visits race to create the row; ON CONFLICT DO NOTHING lets every caller then read it.
+    await this.discordGuildRepository
+      .createQueryBuilder()
+      .insert()
+      .into(DiscordGuildEntity)
+      .values({ balance: BASE_GUILD_BALANCE, discordGuildId: guildId })
+      .orIgnore()
+      .execute();
+
+    return this.discordGuildRepository.findOneOrFail({
+      where: { discordGuildId: guildId },
     });
-    const savedGuild = await this.discordGuildRepository.save(createdGuild);
-    return savedGuild;
   }
 }
