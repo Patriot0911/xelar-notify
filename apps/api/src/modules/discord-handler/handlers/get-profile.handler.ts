@@ -31,7 +31,7 @@ export class GetProfileHandler {
       throw new RpcBusinessException(
         RpcError.NOT_REGISTERED,
         'User is not registered in the system',
-        { authUrl: this.discordAuthService.getDiscordAuthRedirectUri() },
+        { authUrl: this.discordAuthService.getSignInPageUrl() },
       );
     }
 

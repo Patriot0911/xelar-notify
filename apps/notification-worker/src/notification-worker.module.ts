@@ -1,4 +1,4 @@
-import { AppConfig, AppConfigModule } from '@libs/config';
+import { type AppConfig, AppConfigModule } from '@libs/config';
 import { DatabaseModule, NotificationLogEntity, TwitchStreamerEventEntity, WebhookNotificationEntity } from '@libs/database';
 import { Module } from '@nestjs/common';
 import { StreamOnlineHandler } from './handlers';

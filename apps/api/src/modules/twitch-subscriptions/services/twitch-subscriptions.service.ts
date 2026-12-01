@@ -2,7 +2,7 @@ import { BadRequestException, Injectable, InternalServerErrorException, NotFound
 import { TwitchAppsRepository } from '../../twitch/repositories';
 import { TwitchApiService, TwitchAppService, TwitchUserTokenService } from '../../twitch/services';
 import { ConfigService } from '@nestjs/config';
-import { AppConfig } from '@libs/config';
+import type { AppConfig } from '@libs/config';
 import { InjectRepository } from '@nestjs/typeorm';
 import {
   DiscordNotificationEntity,

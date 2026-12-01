@@ -1,4 +1,4 @@
-import { discordConfig } from '@libs/config';
+import { discordConfig } from '@libs/config/configs';
 import { Inject, Injectable, InternalServerErrorException } from '@nestjs/common';
 import type { ConfigType } from '@nestjs/config';
 import { IDiscordApiTokensModel, IDiscordTokensModel } from '../models';
@@ -17,7 +17,7 @@ export class DiscordAuthService {
     private readonly httpService: HttpService,
   ) {}
 
-  getDiscordAuthRedirectUri(): string {
+  getDiscordAuthRedirectUri(state: string): string {
     const { clientId, redirectUri, apiUrl } = this.discordConfigService;
 
     const params = new URLSearchParams({
@@ -25,8 +25,18 @@ export class DiscordAuthService {
       response_type: 'code',
       redirect_uri:  redirectUri,
       scope:         'identify email guilds guilds.members.read connections',
+      state,
     });
     return `${apiUrl}/oauth2/authorize?${params.toString()}`;
+  }
+
+  /**
+   * Frontend sign-in page, for links shown outside the web app (bot messages). A provider URL cannot be
+   * handed out there: its `state` must be issued to, and checked by, the browser that completes the flow.
+   * The page lives on the same origin as the OAuth callback (`DISCORD_REDIRECT_URI`).
+   */
+  getSignInPageUrl(): string {
+    return new URL('/auth/discord', this.discordConfigService.redirectUri).toString();
   }
 
   async exchangeCodeForTokens(code: string): Promise<IDiscordTokensModel> {

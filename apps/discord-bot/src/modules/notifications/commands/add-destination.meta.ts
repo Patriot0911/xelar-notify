@@ -1,5 +1,5 @@
 import { TwitchStreamerEvents } from '@libs/database';
-import { PermissionFlagsBits, SlashCommandBuilder } from 'discord.js';
+import { ChannelType, PermissionFlagsBits, SlashCommandBuilder } from 'discord.js';
 
 export default function addDestinationCommandMeta() {
   const commandBuilder = new SlashCommandBuilder()
@@ -15,6 +15,8 @@ export default function addDestinationCommandMeta() {
     .addChannelOption(option =>
       option.setName('channel')
         .setDescription('Discord channel to send notifications to')
+        // Must match the channel types api accepts (SEC-006 check against the bot's channel snapshot).
+        .addChannelTypes(ChannelType.GuildText, ChannelType.GuildAnnouncement)
         .setRequired(true)
     )
     .addStringOption(option =>

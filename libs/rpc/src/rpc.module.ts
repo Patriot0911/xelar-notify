@@ -1,7 +1,7 @@
 import { Module, Global, DynamicModule } from '@nestjs/common';
 import { RpcService } from './rpc.service';
 import { ConfigService } from '@nestjs/config';
-import { AppConfig } from '@libs/config';
+import type { AppConfig } from '@libs/config';
 import { ClientsModule, TcpClientOptions, Transport } from '@nestjs/microservices';
 import { API_RPC_CLIENT } from './rpc.constants';
 

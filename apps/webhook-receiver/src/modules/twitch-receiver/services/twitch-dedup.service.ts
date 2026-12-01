@@ -22,6 +22,11 @@ export class TwitchDedupService {
     );
   }
 
+  /** Frees the message id so a Twitch retry can be processed after a failed attempt. */
+  async release(messageId: string): Promise<void> {
+    await this.redis.delete(twitchWebhookMessage(messageId));
+  }
+
   async isDuplicate(messageId: string): Promise<boolean> {
     return this.redis.exists(twitchWebhookMessage(messageId));
   }

@@ -1,7 +1,7 @@
 import { Client, Events, GatewayIntentBits } from 'discord.js';
 import { ConfigService } from '@nestjs/config';
 import { DISCORD_CLIENT } from '../../shared/constants/discord.constants';
-import { AppConfig } from '@libs/config';
+import type { AppConfig } from '@libs/config';
 
 export const discordProvider = {
   provide: DISCORD_CLIENT,

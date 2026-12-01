@@ -4,7 +4,7 @@ import { Repository, SelectQueryBuilder } from 'typeorm';
 import { DiscordNotificationEntity, NotificationCostType, NotificationLogEntity, NotificationLogStatus, NotificationStatus, TwitchStreamerEvents, UserEntity, WebhookNotificationEntity, WebhookType, } from '@libs/database';
 import { TwitchSubscriptionService } from '../../twitch-subscriptions/services';
 import { DiscordPayloadService } from '../../notification-payload/services';
-import { DiscordGuildAccessService, DiscordGuildService, DiscordWebhookService } from '../../discord/services';
+import { DiscordBotService, DiscordGuildAccessService, DiscordGuildService, DiscordWebhookService } from '../../discord/services';
 import {
   CreateDiscordNotificationDto,
   CreateWebhookNotificationDto,
@@ -32,6 +32,7 @@ export class TwitchNotificationsService {
     private readonly discordGuildAccessService: DiscordGuildAccessService,
     private readonly notificationsService: NotificationsService,
     private readonly discordGuildService: DiscordGuildService,
+    private readonly discordBotService: DiscordBotService,
     @InjectRepository(DiscordNotificationEntity)
     private readonly discordNotificationRepository: Repository<DiscordNotificationEntity>,
     @InjectRepository(WebhookNotificationEntity)
@@ -55,6 +56,7 @@ export class TwitchNotificationsService {
     );
 
     this.discordPayloadService.validateBotPayload(dto.payload);
+    await this.assertChannelInGuild(dto.guildId, dto.channelId);
 
     const cost = this.notificationsService.resolveCost(dto.costType);
     await this.applyCharge(ownerId, cost, dto.costType, dto.guildId);
@@ -217,8 +219,13 @@ export class TwitchNotificationsService {
       throw new NotFoundException('Notification not found');
     }
 
-    if (notification.onwerId !== ownerId) {
-      await this.discordGuildAccessService.assertAccessAdmin(ownerId, notification.guild.discordGuildId);
+    // SEC-006: the owner may have lost access to the guild since creating the notification, so guild
+    // access is re-checked for the owner too (same level as on create); other users need admin access.
+    const { discordGuildId } = notification.guild;
+    if (notification.onwerId === ownerId) {
+      await this.discordGuildAccessService.assertAccess(ownerId, discordGuildId);
+    } else {
+      await this.discordGuildAccessService.assertAccessAdmin(ownerId, discordGuildId);
     }
 
     if (dto.payload !== undefined) {
@@ -226,8 +233,12 @@ export class TwitchNotificationsService {
       notification.messagePayload = dto.payload as any;
     }
 
+    if (dto.channelId !== undefined && dto.channelId !== notification.channelId) {
+      await this.assertChannelInGuild(discordGuildId, dto.channelId);
+      notification.channelId = dto.channelId;
+    }
+
     if (dto.costType !== undefined) notification.costType  = dto.costType;
-    if (dto.channelId !== undefined) notification.channelId = dto.channelId;
     if (dto.isDisabled !== undefined) notification.isDisabled = dto.isDisabled;
     if (dto.gameFilters !== undefined) notification.gameFilters = dto.gameFilters;
 
@@ -326,6 +337,17 @@ export class TwitchNotificationsService {
     await this.cleanupSubscriptionIfUnused(streamerEventId);
   }
 
+
+  /**
+   * SEC-006: the bot can post to any channel of any guild it is in, so a channel id from the client must
+   * be proven to be a text channel of the guild the caller was authorized for.
+   */
+  private async assertChannelInGuild(discordGuildId: string, channelId: string): Promise<void> {
+    const channels = await this.discordBotService.getGuildTextChannels(discordGuildId);
+    if (!channels.some((ch) => ch.id === channelId)) {
+      throw new BadRequestException('Channel is not a text channel of this server');
+    }
+  }
 
   async cleanupSubscriptionIfUnused(streamerEventId: string): Promise<void> {
     const [discordCount, webhookCount] = await Promise.all([

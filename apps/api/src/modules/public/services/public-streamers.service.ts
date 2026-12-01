@@ -12,8 +12,6 @@ interface IShowcaseRow {
   profileImageUrl: string | null;
   isPartner: boolean;
   notificationsDelivered: string;
-  communitiesReached: string;
-  lastNotifiedAt: Date | null;
 }
 
 interface IStatsRow {
@@ -70,8 +68,8 @@ export class PublicStreamersService {
       .addSelect('streamer.displayName', 'displayName')
       .addSelect('streamer.profileImageUrl', 'profileImageUrl')
       .addSelect('streamer.isPartner', 'isPartner')
+      // Activity is selected for ordering only and never leaves this service.
       .addSelect('COUNT(log.id)', 'notificationsDelivered')
-      .addSelect('COUNT(DISTINCT log.discordGuildId)', 'communitiesReached')
       .addSelect('MAX(log.createdAt)', 'lastNotifiedAt')
       .leftJoin(
         NotificationLogEntity,
@@ -87,21 +85,14 @@ export class PublicStreamersService {
 
     const rows = await this.wherePublicStreamer(qb).getRawMany<IShowcaseRow>();
 
-    return rows.map((row, index) => {
-      const notificationsDelivered = Number(row.notificationsDelivered);
-
-      return {
-        twitchLogin: row.twitchLogin,
-        displayName: row.displayName,
-        profileImageUrl: row.profileImageUrl,
-        isPartner: row.isPartner,
-        rank: index + 1,
-        isTopActive: index === 0 && notificationsDelivered > 0,
-        notificationsDelivered,
-        communitiesReached: Number(row.communitiesReached),
-        lastNotifiedAt: row.lastNotifiedAt ? new Date(row.lastNotifiedAt).toISOString() : null,
-      };
-    });
+    return rows.map((row, index) => ({
+      twitchLogin: row.twitchLogin,
+      displayName: row.displayName,
+      profileImageUrl: row.profileImageUrl,
+      isPartner: row.isPartner,
+      rank: index + 1,
+      isTopActive: index === 0 && Number(row.notificationsDelivered) > 0,
+    }));
   }
 
   private async getStats(since: Date): Promise<IPublicStreamersStatsModel> {

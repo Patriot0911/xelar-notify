@@ -29,6 +29,14 @@ export class SendNotificationHandler {
         return;
       }
 
+      // SEC-006: defense in depth — never post outside the guild the notification belongs to,
+      // and never into DMs.
+      if (channel.isDMBased() || channel.guildId !== data.discordGuildId) {
+        this.logger.warn(`Channel ${data.channelId} does not belong to guild ${data.discordGuildId}`);
+        await this.suspend(data.notificationId, 'Channel does not belong to the notification guild');
+        return;
+      }
+
       await (<TextChannel> channel)!.send(data.messagePayload as MessageCreateOptions);
     } catch (e) {
       const reason = e instanceof Error ? e.message : String(e);

@@ -1,4 +1,4 @@
-import { AppConfig, AppConfigModule } from '@libs/config';
+import { type AppConfig, AppConfigModule } from '@libs/config';
 import { AccountModule, DiscordModule, NotificationsModule } from './modules';
 import { Module } from '@nestjs/common';
 import { RpcModule } from '@libs/rpc';

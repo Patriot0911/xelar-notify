@@ -13,16 +13,16 @@ export class TwitchReceiverService {
     private readonly rpcService: RpcService,
   ) {}
 
-  acknowledgeEvent(eventId: string) {
-    this.queueService.emit(
+  async acknowledgeEvent(eventId: string): Promise<void> {
+    await this.queueService.emit(
       Queues.TWITCH_SUBSCRIPTIONS,
       QueuePatterns.twitch.subscriptions.verified,
       { eventId, }
     );
   }
 
-  revokeTwitchSubscription(eventId: string) {
-    this.queueService.emit(
+  async revokeTwitchSubscription(eventId: string): Promise<void> {
+    await this.queueService.emit(
       Queues.TWITCH_SUBSCRIPTIONS,
       QueuePatterns.twitch.subscriptions.revoked,
       { eventId, }
@@ -48,7 +48,7 @@ export class TwitchReceiverService {
         event: dto.event,
         channelInfo: channelInfo.status ? channelInfo.data ?? undefined : undefined,
       };
-      this.queueService.emit(
+      await this.queueService.emit(
         Queues.STREAM_EVENTS,
         QueuePatterns.twitch.events.online,
         payload,

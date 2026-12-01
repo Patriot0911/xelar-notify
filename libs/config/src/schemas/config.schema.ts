@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 export const configSchema = z.object({
   // General
-  NODE_ENV:              z.enum(['development', 'production']).default('development'),
+  NODE_ENV:              z.enum(['development', 'production', 'test']).default('development'),
   API_PORT:              z.coerce.number().default(3000),
   API_TCP_PORT:          z.coerce.number().default(3010),
   API_HOST:              z.string().default('localhost'),

@@ -4,7 +4,6 @@ export interface IRefreshTokenPayload {
   use: TokenType.Refresh,
   sub: string;
   sessionId: string;
-};
-export interface IRefreshTokenPayloadWithToken extends IRefreshTokenPayload {
-  refreshToken: string;
+  /** Random per issued refresh token; the session stores only its SHA-256 (see AuthService.refreshToken). */
+  jti: string;
 };

@@ -105,6 +105,13 @@ export class RedisService {
     return JSON.parse(value) as T;
   }
 
+  /** Atomically reads and deletes a key (Redis >= 6.2), so a value can be consumed only once. */
+  async getDel<T>(key: string): Promise<T | null> {
+    const value = await this.client.getdel(key);
+    if (!value) return null;
+    return JSON.parse(value) as T;
+  }
+
   async exists(key: string): Promise<boolean> {
     return (await this.client.exists(key)) === 1;
   }

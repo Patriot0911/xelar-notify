@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
 import { TwitchReceiverModule } from './modules/twitch-receiver';
-import { AppConfig, AppConfigModule } from '@libs/config';
+import { type AppConfig, AppConfigModule } from '@libs/config';
 import { RedisModule } from '@libs/redis';
 import { DatabaseModule } from '@libs/database';
 import { CryptoModule } from '@libs/shared';

@@ -13,6 +13,15 @@ export const twitchGameName = (gameId: string) =>
 export const accessTokenBlackList = (jti: string) =>
   `blacklist:access:${jti}`;
 
+export const oauthState = (state: string) =>
+  `auth:oauth-state:${state}`;
+
+export const revokedSession = (sessionId: string) =>
+  `auth:session-revoked:${sessionId}`;
+
+export const refreshTokenRotated = (sessionId: string, refreshJtiHash: string) =>
+  `auth:refresh-rotated:${sessionId}:${refreshJtiHash}`;
+
 export const botGuildIds = () =>
   'discord:bot:guild_ids';
 
@@ -50,4 +59,4 @@ export const notificationSplitStatistics = () =>
   `statistics:notification-split`;
 
 export const publicStreamersShowcase = () =>
-  `public:streamers-showcase`;
+  `public:streamers-showcase:v2`; // v2: per-streamer counters removed from the payload

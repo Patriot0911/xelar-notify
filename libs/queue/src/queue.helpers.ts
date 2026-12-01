@@ -2,7 +2,7 @@ import { ConfigService } from '@nestjs/config';
 import * as amqp from 'amqplib';
 import { IQueueCredentials } from './queue.model';
 import { QUEUE_CHANNEL } from './queue.constants';
-import { AppConfig } from '@libs/config';
+import type { AppConfig } from '@libs/config';
 
 export function buildAmqpUrl(
   config: ConfigService<AppConfig>,

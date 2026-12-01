@@ -4,7 +4,7 @@ import { Client, REST, Routes, ChatInputCommandInteraction, ButtonInteraction, M
 import { ConfigService } from '@nestjs/config';
 import { COMMAND_METADATA, EVENT_METADATA, MODAL_METADATA, BUTTON_METADATA, AUTOCOMPLETE_METADATA } from '../../shared/decorators';
 import { DISCORD_CLIENT } from '../../shared/constants/discord.constants';
-import { AppConfig } from '@libs/config';
+import type { AppConfig } from '@libs/config';
 
 @Injectable()
 export class DiscordExplorer implements OnModuleInit {

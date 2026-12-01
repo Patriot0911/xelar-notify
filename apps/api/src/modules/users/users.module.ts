@@ -11,9 +11,11 @@ import {
 import { UsersController } from './controllers';
 import { UsersService } from './services';
 import { UsersMapper } from './mappers/users.mapper';
+import { AuthModule } from '../auth/auth.module';
 
 @Module({
   imports: [
+    AuthModule,
     TypeOrmModule.forFeature([
       UserEntity,
       UserSessionEntity,
