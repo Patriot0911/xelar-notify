@@ -55,7 +55,9 @@ export class TwitchNotificationsService {
       dto.event,
     );
 
-    this.discordPayloadService.validateBotPayload(dto.payload);
+    const messagePayload = this.discordPayloadService.validateBotPayload(
+      dto.payload,
+    );
     await this.assertChannelInGuild(dto.guildId, dto.channelId);
 
     const cost = this.notificationsService.resolveCost(dto.costType);
@@ -67,7 +69,7 @@ export class TwitchNotificationsService {
       streamerEventId: subscription.id,
       guildId: guild.id,
       channelId: dto.channelId,
-      messagePayload: dto.payload as any,
+      messagePayload: messagePayload as any,
       onwerId: ownerId,
       costType: dto.costType,
       cost,
@@ -91,9 +93,10 @@ export class TwitchNotificationsService {
     );
 
     const webhookType = this.notificationsService.detectWebhookType(dto.webhookUrl);
-    if (webhookType === WebhookType.DISCORD) {
-      this.discordPayloadService.validateWebhookPayload(dto.payload);
-    }
+    const messagePayload =
+      webhookType === WebhookType.DISCORD
+        ? this.discordPayloadService.validateWebhookPayload(dto.payload)
+        : dto.payload;
 
     const cost = this.notificationsService.resolveCost(dto.costType);
 
@@ -101,7 +104,7 @@ export class TwitchNotificationsService {
       streamerEventId: subscription.id,
       type: webhookType,
       webhookUrl: dto.webhookUrl,
-      messagePayload: dto.payload as any,
+      messagePayload: messagePayload as any,
       onwerId: ownerId,
       costType: dto.costType,
       cost,
@@ -229,8 +232,10 @@ export class TwitchNotificationsService {
     }
 
     if (dto.payload !== undefined) {
-      this.discordPayloadService.validateBotPayload(dto.payload);
-      notification.messagePayload = dto.payload as any;
+      const messagePayload = this.discordPayloadService.validateBotPayload(
+        dto.payload,
+      );
+      notification.messagePayload = messagePayload as any;
     }
 
     if (dto.channelId !== undefined && dto.channelId !== notification.channelId) {
@@ -272,10 +277,11 @@ export class TwitchNotificationsService {
     if (dto.payload !== undefined) {
       const resolvedUrl = dto.webhookUrl ?? notification.webhookUrl ?? '';
       const webhookType = this.notificationsService.detectWebhookType(resolvedUrl);
-      if (webhookType === WebhookType.DISCORD) {
-        this.discordPayloadService.validateWebhookPayload(dto.payload);
-      }
-      notification.messagePayload = dto.payload as any;
+      const messagePayload =
+        webhookType === WebhookType.DISCORD
+          ? this.discordPayloadService.validateWebhookPayload(dto.payload)
+          : dto.payload;
+      notification.messagePayload = messagePayload as any;
     }
 
     if (dto.costType  !== undefined) notification.costType = dto.costType;

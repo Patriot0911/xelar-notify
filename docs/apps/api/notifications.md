@@ -41,7 +41,7 @@ Charges are one-time; deleting a notification does not refund. Changing `costTyp
 
 ## `notification-payload`
 
-`DiscordPayloadService.validateBotPayload` / `validateWebhookPayload` — Zod schemas in `notification-payload/schemas/` (Discord message/embeds limits). Validation errors return a tree (`z.treeifyError`). Extend the schema when the frontend/bot can produce new message fields.
+`DiscordPayloadService.validateBotPayload` / `validateWebhookPayload` — Zod schemas in `notification-payload/schemas/` (Discord message/embeds limits). Validation errors return a tree (`z.treeifyError`). Both methods return the parsed payload with every key outside the schema stripped, and the notification services store that result, not the raw `dto.payload` (non-Discord webhooks keep their payload as sent). The schema is therefore the allow-list of message fields: extend it when the frontend/bot can produce new ones, or they will be silently dropped on save. `interpolate*Payload` use `interpolateTemplate` from `@libs/shared`.
 
 ## `notification-logs` (`api/notification-logs`)
 

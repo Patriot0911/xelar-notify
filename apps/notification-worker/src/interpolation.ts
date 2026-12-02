@@ -1,4 +1,5 @@
 import type { IStreamOnlineMessage, ITwitchStreamOnlineEvent } from '@libs/queue';
+import { interpolateTemplate } from '@libs/shared';
 
 export function buildStreamOnlineVars(
   event: ITwitchStreamOnlineEvent,
@@ -21,11 +22,9 @@ export function buildStreamOnlineVars(
   };
 }
 
-export function interpolatePayload(payload: unknown, vars: Record<string, string>): unknown {
-  if (payload == null) return payload;
-  const interpolated = JSON.stringify(payload).replace(
-    /\$\{(\w+)\}/g,
-    (_, key: string) => vars[key] ?? `\${${key}}`,
-  );
-  return JSON.parse(interpolated);
+export function interpolatePayload(
+  payload: unknown,
+  vars: Record<string, string>,
+): unknown {
+  return interpolateTemplate(payload, vars);
 }

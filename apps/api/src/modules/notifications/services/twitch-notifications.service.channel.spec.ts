@@ -7,6 +7,8 @@ describe('TwitchNotificationsService channel binding', () => {
   const guildChannels = [{ id: 'chan-own', name: 'general', position: 0, parentId: null, topic: null }];
 
   const build = (existing?: Record<string, unknown>) => {
+    // Stands in for the sanitized payload the real service returns, so the tests can see which object is stored.
+    const discordPayloadService = { validateBotPayload: jest.fn(() => ({ content: 'sanitized' })) };
     const discordBotService = { getGuildTextChannels: jest.fn().mockResolvedValue(guildChannels) };
     const discordGuildAccessService = {
       assertAccess: jest.fn().mockResolvedValue(undefined),
@@ -29,7 +31,7 @@ describe('TwitchNotificationsService channel binding', () => {
     };
     const service = new TwitchNotificationsService(
       { getOrCreateEvent: jest.fn().mockResolvedValue({ id: 'event-1' }), allowsPersonalSubscriptions: jest.fn() } as any,
-      { validateBotPayload: jest.fn() } as any,
+      discordPayloadService as any,
       {} as any,
       discordGuildAccessService as any,
       { resolveCost: jest.fn().mockReturnValue(1) } as any,
@@ -40,7 +42,7 @@ describe('TwitchNotificationsService channel binding', () => {
       userRepository as any,
       {} as any,
     );
-    return { service, discordBotService, discordGuildAccessService, discordNotificationRepository, userRepository };
+    return { service, discordPayloadService, discordBotService, discordGuildAccessService, discordNotificationRepository, userRepository };
   };
 
   const createDto = (channelId: string) => ({
@@ -60,6 +62,17 @@ describe('TwitchNotificationsService channel binding', () => {
 
       expect(discordBotService.getGuildTextChannels).toHaveBeenCalledWith('guild-own');
       expect(discordNotificationRepository.save).toHaveBeenCalledWith(expect.objectContaining({ channelId: 'chan-own' }));
+    });
+
+    it('stores the sanitized payload returned by validation, not the raw request payload', async () => {
+      const { service, discordPayloadService, discordNotificationRepository } = build();
+
+      await service.createDiscordNotification(createDto('chan-own') as any, 'user-1');
+
+      expect(discordPayloadService.validateBotPayload).toHaveBeenCalledWith({ content: 'live' });
+      expect(discordNotificationRepository.save).toHaveBeenCalledWith(
+        expect.objectContaining({ messagePayload: { content: 'sanitized' } }),
+      );
     });
 
     it('rejects a channel of another guild before charging the balance', async () => {
@@ -89,6 +102,16 @@ describe('TwitchNotificationsService channel binding', () => {
       await service.updateDiscordNotification('n1', { channelId: 'chan-own' }, 'owner');
 
       expect(discordNotificationRepository.save).toHaveBeenCalledWith(expect.objectContaining({ channelId: 'chan-own' }));
+    });
+
+    it('stores the sanitized payload on update', async () => {
+      const { service, discordNotificationRepository } = build(existing);
+
+      await service.updateDiscordNotification('n1', { payload: { content: 'raw', tts: true } } as any, 'owner');
+
+      expect(discordNotificationRepository.save).toHaveBeenCalledWith(
+        expect.objectContaining({ messagePayload: { content: 'sanitized' } }),
+      );
     });
 
     it('does not query channels when the channel is unchanged', async () => {

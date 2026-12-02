@@ -11,13 +11,13 @@ Status: `covered` · `partial` · `missing` · `unreviewed` (a test file exists,
 | U1 | Encryption | `libs/shared/src/modules/crypto/services/crypto.service.spec.ts` | unreviewed | 2026-12-01 pass (no env, `env -i … npx jest --ci`, 5/5 suites, 38/38 tests) |
 | U2 | EventSub signature | `apps/webhook-receiver/src/modules/twitch-receiver/services/twitch-secret.service.spec.ts` | unreviewed | 2026-12-01 pass (no env, `env -i … npx jest --ci`, 5/5 suites, 38/38 tests) |
 | U3 | Receiver dedup and branching | `apps/webhook-receiver/src/modules/twitch-receiver/controllers/twitch-receiver.controller.spec.ts` | unreviewed | 2026-12-01 pass (no env, `env -i … npx jest --ci`, 5/5 suites, 38/38 tests) |
-| U4 | Template interpolation | — | missing | — |
+| U4 | Template interpolation | `libs/shared/src/utils/interpolate-template.spec.ts` (`interpolateTemplate`, used by the worker and `DiscordPayloadService`; `buildStreamOnlineVars` not covered) | partial | 2026-12-02 pass (no env, `env -i … npx jest --ci`, 14/14 suites, 119/119 tests) |
 | U5 | Game filter and dispatch selection | — | missing | — |
 | U6 | Billing | — | missing | — |
-| U7 | Guild access | `apps/api/src/modules/notifications/services/twitch-notifications.service.channel.spec.ts` (notification update access and channel-to-guild binding only; `DiscordGuildAccessService` itself is not covered) | partial | 2026-12-01 pass (no env, 8/8 suites, 55/55 tests) |
+| U7 | Guild access | `apps/api/src/modules/notifications/services/twitch-notifications.service.channel.spec.ts` (notification update access and channel-to-guild binding only; `DiscordGuildAccessService` itself is not covered) | partial | 2026-12-02 pass (no env, `env -i … npx jest --ci`, 14/14 suites, 119/119 tests) |
 | U8 | RBAC | — | missing | — |
 | U9 | JWT strategies | `apps/api/src/modules/auth/services/auth.service.refresh.spec.ts` (refresh strategy and refresh rotation), `session-revocation.service.spec.ts` (access strategy: revoked session; blacklist path not covered) | partial | 2026-12-01 pass (no env, 12/12 suites, 97/97 tests) |
-| U10 | Payload validation | — | missing | — |
+| U10 | Payload validation | `apps/api/src/modules/notification-payload/services/discord-payload.service.spec.ts` (bot and webhook schemas: valid payloads, stripping of keys outside the schema, rejections); `twitch-notifications.service.channel.spec.ts` (the sanitized payload is what gets stored, bot create/update) | covered | 2026-12-02 pass (no env, `env -i … npx jest --ci`, 14/14 suites, 119/119 tests) |
 
 ## Integration (external APIs)
 

@@ -1,4 +1,5 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
+import { interpolateTemplate } from '@libs/shared';
 import {
   DiscordBotPayloadSchema,
   DiscordWebhookPayloadSchema,
@@ -9,41 +10,40 @@ import z from 'zod';
 
 @Injectable()
 export class DiscordPayloadService {
-  validateBotPayload(payload: Record<string, unknown>): boolean {
-    const result = DiscordBotPayloadSchema.safeParse(payload);
-    if (!result.success) {
-      throw new BadRequestException(z.treeifyError(result.error));
-    }
-    return true;
+  /** Validates a bot message payload and returns it with every key outside the schema stripped — store the result. */
+  validateBotPayload(payload: Record<string, unknown>): TDiscordBotPayload {
+    return this.parse(DiscordBotPayloadSchema, payload);
   }
 
-  validateWebhookPayload(payload: Record<string, unknown>): boolean {
-    const result = DiscordWebhookPayloadSchema.safeParse(payload);
-    if (!result.success) {
-      throw new BadRequestException(z.treeifyError(result.error));
-    }
-    return true;
+  /** Validates a Discord webhook payload and returns it with every key outside the schema stripped — store the result. */
+  validateWebhookPayload(
+    payload: Record<string, unknown>,
+  ): TDiscordWebhookPayload {
+    return this.parse(DiscordWebhookPayloadSchema, payload);
   }
 
   interpolateBotPayload(
     payload: TDiscordBotPayload,
     context: Record<string, string>,
   ): TDiscordBotPayload {
-    return this.interpolate(payload, context);
+    return interpolateTemplate(payload, context);
   }
 
   interpolateWebhookPayload(
     payload: TDiscordWebhookPayload,
     context: Record<string, string>,
   ): TDiscordWebhookPayload {
-    return this.interpolate(payload, context);
+    return interpolateTemplate(payload, context);
   }
 
-  private interpolate<T>(payload: T, context: Record<string, string>): T {
-    const interpolated = JSON.stringify(payload).replace(
-      /\$\{(\w+)\}/g,
-      (_, key: string) => context[key] ?? `\${${key}}`,
-    );
-    return JSON.parse(interpolated);
+  private parse<S extends z.ZodType>(
+    schema: S,
+    payload: Record<string, unknown>,
+  ): z.infer<S> {
+    const result = schema.safeParse(payload);
+    if (!result.success) {
+      throw new BadRequestException(z.treeifyError(result.error));
+    }
+    return result.data;
   }
 }

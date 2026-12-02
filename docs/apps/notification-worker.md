@@ -26,7 +26,7 @@ apps/notification-worker/src/
 
 `streamerName`, `streamerLogin`, `streamerId`, `streamType`, `startedAt`, `startedAtTimestamp` (unix seconds), `streamUrl`, `thumbnailUrl` (1280×720 preview), `avatarUrl`, `streamTitle`, `gameName`, `gameId`.
 
-Syntax `${name}`; unknown names are left as-is. Interpolation is done on the JSON string of the payload. The bot's preview uses a separate copy of sample values (`discord-bot/.../preview-vars.ts`) — keep both in sync when adding variables.
+Syntax `${name}`; unknown names are left as-is. Interpolation (`interpolateTemplate` from `@libs/shared`) walks the payload and replaces placeholders inside string values only, so values with quotes, backslashes or newlines (stream titles) can't break the payload; object keys are not interpolated. The bot's preview uses a separate copy of sample values (`discord-bot/.../preview-vars.ts`) — keep both in sync when adding variables.
 
 ## Gotchas
 
